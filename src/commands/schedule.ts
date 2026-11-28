@@ -1,7 +1,5 @@
 import { isAbsolute } from "node:path"
-import { EVENTS_REMIND_HOOK_KEY } from "@wirecat/cli-core/calendar"
-import { baseContext, parseDuration, scheduleCommandFor } from "@wirecat/cli-core/cli"
-import { levelFor } from "@wirecat/cli-core/sends"
+import { baseContext, EVENTS_REMIND_HOOK_KEY, levelFor, parseDuration, scheduleCommandFor } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { configuration, permissions } from "../config.js"
 import { IDENTITY } from "../identity.js"

@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
-import { appDoctorCommand, privateFiles } from "@wirecat/cli-core/cli"
-import { googleApp, oauthClientReport } from "@wirecat/cli-core/constants"
+import { appDoctorCommand, googleApp, oauthClientReport, privateFiles } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { configuration } from "../config.js"
 import { signInFilePath } from "../google.js"

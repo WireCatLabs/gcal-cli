@@ -1,5 +1,5 @@
 import { hostFetch } from "@wirecat/cli-base/http"
-import { createMeetingManagement, type ManagedMeetingChange } from "@wirecat/cli-core/meetings"
+import { createMeetingManagement, type ManagedMeetingChange } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { DESKTOP } from "../identity.js"
 import { MEET_ACCESS as ACCESS, fakeMeet } from "../testing/fake-meet.js"

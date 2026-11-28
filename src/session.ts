@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { CliError, type KeyringStore } from "@wirecat/cli-base"
-import { accountFileFor, type EventSink, profilesHere } from "@wirecat/cli-core/cli"
+import { accountFileFor, type EventSink, profilesHere } from "@wirecat/cli-core"
 import { googleFetch, sessionKeeper, sessionStorage } from "./google.js"
 import { IDENTITY } from "./identity.js"
 

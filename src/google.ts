@@ -2,18 +2,20 @@ import { chmodSync, constants, copyFileSync, existsSync, mkdirSync, rmSync } fro
 import { join } from "node:path"
 import { CliError, Credentials, isMovedRun, type KeyringStore, resolvePaths, systemKeyring } from "@wirecat/cli-base"
 import { type FetchLike, hostFetch } from "@wirecat/cli-base/http"
-import { type EventSink, providerRequest, withTimeLimit } from "@wirecat/cli-core/cli"
-import { googleApp } from "@wirecat/cli-core/constants"
 import {
   credentialStorage,
+  type EventSink,
+  googleApp,
   googleProvider,
   googleTokenCodec,
   type OAuthClient,
   oauthAccount,
+  providerRequest,
   type TokenKeeper,
-  type TokenStorage,
+  type OAuthTokenStorage as TokenStorage,
   tokenKeeper,
-} from "@wirecat/cli-core/oauth"
+  withTimeLimit,
+} from "@wirecat/cli-core"
 import * as v from "valibot"
 import { DESKTOP, IDENTITY } from "./identity.js"
 

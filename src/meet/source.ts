@@ -8,7 +8,7 @@ import type {
   SourceMeeting,
   SourceParticipant,
   TranscriptLine,
-} from "@wirecat/cli-core/meetings"
+} from "@wirecat/cli-core"
 import type {
   MeetConferenceRecord,
   MeetParticipant,

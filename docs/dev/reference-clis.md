@@ -18,9 +18,9 @@ and senders, and `config` lists none of cli-core's messenger settings.
 
 cli-core keeps a provider registry (WC-ARCH-21). A CLI whose provider is not built into cli-core writes its entry on
 every run that opens the shared store: `await store.accounts.registerProvider({ name, kind, aliases, command })`, on the
-store that `openStore` from `@wirecat/cli-core/store` returns
+store that `openStore` from `@wirecat/cli-core` returns
 ([`AccountsStore`](https://github.com/WireCatLabs/cli-core/blob/185718d3212cda9bb026e09809760979fe31a1e6/src/store/accounts.ts#L40-L41),
-cli-core 0.459.0). `@wirecat/cli-core/store` does not export a `registerProvider` function. `kind` is one of
+cli-core 0.459.0). In that version `@wirecat/cli-core/store` did not export a `registerProvider` function. `kind` is one of
 `messages`, `mail`, `notes`, `documents`, `meetings` or `events`. Until the CLI has run once on a computer, `search`
 there leaves its accounts out and lists them under `skipped`. Of the reference CLIs, only gcal-cli makes this call: cli-core
 already knows the others' providers, from its

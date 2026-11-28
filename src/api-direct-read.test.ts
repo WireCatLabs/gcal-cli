@@ -19,8 +19,8 @@ const EVENTS = {
 }
 
 const openAppStore = vi.hoisted(() => vi.fn())
-vi.mock("@wirecat/cli-core/cli", async (actual) => ({
-  ...(await actual<typeof import("@wirecat/cli-core/cli")>()),
+vi.mock("@wirecat/cli-core", async (actual) => ({
+  ...(await actual<typeof import("@wirecat/cli-core")>()),
   openAppStore,
 }))
 

@@ -1,5 +1,5 @@
 import { CliError, Credentials, type KeyringStore } from "@wirecat/cli-base"
-import type { FeedRecord, FeedRegistry } from "@wirecat/cli-core/calendar"
+import type { FeedRecord, FeedRegistry } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { credentialsOptions, storageOf } from "./google.js"
 

@@ -4,12 +4,13 @@ import {
   environmentOf,
   fromFile,
   type GlobalFlags,
+  googleProvider,
+  googleTokenCodec,
   oauthSessionCommand,
   outputFor,
   profilesHere,
   rememberAccount,
-} from "@wirecat/cli-core/cli"
-import { googleProvider, googleTokenCodec } from "@wirecat/cli-core/oauth"
+} from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { configuration } from "../config.js"
 import {

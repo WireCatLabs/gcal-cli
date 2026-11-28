@@ -1,22 +1,24 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
 import { timezoneOf, zonedMoment } from "@wirecat/cli-base/query"
-import type {
-  BusyTimes,
-  CalendarAccessRole,
-  CalendarInput,
-  CalendarSource,
-  ChangeResult,
-  EntryEventType,
-  EntryInput,
-  EntryParticipantInput,
-  EntryStatus,
-  EntryTransparency,
-  EntryVisibility,
-  ParticipantResponse,
-  StoredCalendar,
-  SyncWindow,
-} from "@wirecat/cli-core/calendar"
-import { calendarText, ENTRY_METADATA_KEYS, joinUrlWithoutQuery } from "@wirecat/cli-core/meetings"
+import {
+  type BusyTimes,
+  type CalendarAccessRole,
+  type CalendarInput,
+  type CalendarSource,
+  type ChangeResult,
+  calendarText,
+  ENTRY_METADATA_KEYS,
+  type EntryEventType,
+  type EntryInput,
+  type EntryParticipantInput,
+  type EntryStatus,
+  type EntryTransparency,
+  type EntryVisibility,
+  joinUrlWithoutQuery,
+  type ParticipantResponse,
+  type StoredCalendar,
+  type SyncWindow,
+} from "@wirecat/cli-core"
 import * as schema from "./generated/schemas.js"
 import type {
   CalendarCalendarListEntry,

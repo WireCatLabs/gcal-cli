@@ -1,4 +1,4 @@
-import { type GooglePage, googlePages } from "@wirecat/cli-core/google"
+import { type GooglePage, googlePages } from "@wirecat/cli-core"
 import type * as v from "valibot"
 import type { ApiContract } from "../api-contract.js"
 import { operations } from "../generated/meet/manifest.js"

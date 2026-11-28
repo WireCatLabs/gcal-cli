@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url"
 import { metaOf } from "@wirecat/cli-base/commands"
-import { type FirstScreen, guideCommand, type HelpSection, inSection, MEMO_SCENARIOS } from "@wirecat/cli-core/cli"
+import { type FirstScreen, guideCommand, type HelpSection, inSection, MEMO_SCENARIOS } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { IDENTITY } from "./identity.js"
 

@@ -6,4 +6,3 @@
 - **The manifest says how Desktop signs in.** One method, `Browser`: `{profile} session start --json`, with
   `--client-file` for the person's own Google client file. Desktop reads it from the tool and keeps its own list only
   as a fallback.
-- **Built on cli-base 1.2.0** (was 1.0.0), which writes the port and the sign-in methods into the manifest.

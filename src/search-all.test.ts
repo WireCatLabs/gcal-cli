@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { memoryKeyring } from "@wirecat/cli-base"
-import { rememberAccount } from "@wirecat/cli-core/cli"
+import { rememberAccount } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { CALENDAR_READ_SCOPE, sessionStorage } from "./google.js"
 import { IDENTITY } from "./identity.js"
@@ -118,11 +118,11 @@ it("search all finds a stored message and the synced meeting, and names the acco
   expect(meetings.err).toContain("unknown option '--max-meetings'")
 })
 
-it("search all refuses mail, which memo searches, and keeps a locked profile to its own calendar", async () => {
+it("search all refuses mail, which wcat searches, and keeps a locked profile to its own calendar", async () => {
   const { gcal, env } = harness()
   const mail = await gcal("personal", "search", "all", "invoice", "--only", "mail", "--json")
   expect(mail.code).toBe(2)
-  expect(mail.err).toContain("memo search mail")
+  expect(mail.err).toContain("wcat search mail")
   env.GCAL_PROFILE_LOCK = "personal"
   const locked = await gcal("personal", "search", "all", "planning", "--source", "telegram", "--json")
   expect(locked.err).toContain("profile.locked")
