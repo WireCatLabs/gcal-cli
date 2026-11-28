@@ -1,6 +1,13 @@
-import { CALENDAR_WRITE_DEFAULTS, CALENDAR_WRITE_KEYS, type CalendarWrite } from "@wirecat/cli-core/calendar"
-import { type Configuration, commandPathKey, commandPermissions, settingsFor } from "@wirecat/cli-core/cli"
-import type { Level } from "@wirecat/cli-core/sends"
+import {
+  CALENDAR_WRITE_DEFAULTS,
+  CALENDAR_WRITE_KEYS,
+  type CalendarWrite,
+  type Configuration,
+  commandPathKey,
+  commandPermissions,
+  type Level,
+  settingsFor,
+} from "@wirecat/cli-core"
 import * as v from "valibot"
 import { describedKeysOf, SHARING_NOTIFY_KEY } from "./api-keys.js"
 import { operations } from "./generated/manifest.js"

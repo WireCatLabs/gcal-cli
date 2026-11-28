@@ -1,4 +1,4 @@
-import { calendarSourceContract } from "@wirecat/cli-core/calendar/testing"
+import { calendarSourceContract } from "@wirecat/cli-core/testing"
 import { describe, expect, it } from "vitest"
 import { entryOf, googleCalendarSource } from "./calendar-source.js"
 import { CALENDAR_READ_SCOPE } from "./google.js"

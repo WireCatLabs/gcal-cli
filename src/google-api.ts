@@ -1,7 +1,6 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
 import { providerWaitMs, readJsonResponse } from "@wirecat/cli-base/http"
-import { type EventSink, providerRequest } from "@wirecat/cli-core/cli"
-import { googleError } from "@wirecat/cli-core/google"
+import { type EventSink, googleError, providerRequest } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { type ApiContract, CALENDAR, operationOf, validateRequest } from "./api-contract.js"
 import { validateApiParams } from "./api-methods.js"

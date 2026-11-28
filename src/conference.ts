@@ -1,4 +1,4 @@
-import { calendarText, joinUrlWithoutQuery } from "@wirecat/cli-core/meetings"
+import { calendarText, joinUrlWithoutQuery } from "@wirecat/cli-core"
 
 /** The entry-point fields that open a meeting by themselves (Calendar API `ConferenceData.entryPoints[]`). */
 const SECRET_FIELDS = new Set(["passcode", "pin", "accessCode", "password"])

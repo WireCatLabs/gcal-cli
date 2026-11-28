@@ -1,10 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type {
-  ManagedMeeting,
-  ManagedMeetingChange,
-  MeetingManagementPorts,
-  MeetingSetting,
-} from "@wirecat/cli-core/meetings"
+import type { ManagedMeeting, ManagedMeetingChange, MeetingManagementPorts, MeetingSetting } from "@wirecat/cli-core"
 import type { MeetSpace, MeetSpaceConfig } from "../generated/meet/types.js"
 import type { MeetApi } from "./api.js"
 import { ownId, spaceIdOf } from "./ids.js"

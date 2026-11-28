@@ -1,12 +1,18 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate, hasSharedContract, metaOf, overrideSharedContract } from "@wirecat/cli-base/commands"
 import {
+  addMeetingCommands,
   askBeforeWrite,
   baseContext,
+  createMeetingManagement,
   environmentOf,
   fetchesOnly,
   inCommandRun,
   itemOf,
+  type MeetingCommandDeps,
+  type MeetingManagement,
+  type MeetingStore,
+  type MessageStore,
   meetingAnswerBody,
   NO_EFFECTS,
   outputFor,
@@ -18,10 +24,7 @@ import {
   snakeKeys,
   writeNewFile,
   writesNewFileOnlyWith,
-} from "@wirecat/cli-core/cli"
-import { createMeetingManagement, type MeetingManagement, type MeetingStore } from "@wirecat/cli-core/meetings"
-import { addMeetingCommands, type MeetingCommandDeps } from "@wirecat/cli-core/meetings/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { configuration } from "../config.js"
 import { MEET_READ_SCOPE } from "../grants.js"

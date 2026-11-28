@@ -1,10 +1,16 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { timezoneOf } from "@wirecat/cli-base/query"
-import { addCalendarCommands, type CalendarRun } from "@wirecat/cli-core/calendar/cli"
-import { baseContext, environmentOf, type GlobalFlags, NO_EFFECTS } from "@wirecat/cli-core/cli"
-import { levelFor } from "@wirecat/cli-core/sends"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import {
+  addCalendarCommands,
+  baseContext,
+  type CalendarRun,
+  environmentOf,
+  type GlobalFlags,
+  levelFor,
+  type MessageStore,
+  NO_EFFECTS,
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { configuration, permissions, writeKeys } from "../config.js"
 import { IDENTITY } from "../identity.js"
@@ -66,7 +72,7 @@ const openProfile = async (command: Command, { readOnly }: { readOnly: boolean }
     import("../google-api.js"),
     import("../calendar-source.js"),
     import("../calendar-writer.js"),
-    import("@wirecat/cli-core/calendar"),
+    import("@wirecat/cli-core"),
     import("../feeds.js"),
   ])
   const account = savedAccount(env, profile)

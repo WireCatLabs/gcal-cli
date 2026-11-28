@@ -1,4 +1,4 @@
-import { calendarWriterContract } from "@wirecat/cli-core/calendar/testing"
+import { calendarWriterContract } from "@wirecat/cli-core/testing"
 import { describe, expect, it } from "vitest"
 import { entryOf } from "./calendar-source.js"
 import { googleCalendarWriter } from "./calendar-writer.js"

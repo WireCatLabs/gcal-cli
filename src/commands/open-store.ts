@@ -2,8 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { isCliError } from "@wirecat/cli-base"
-import { readOnlyLockOf } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import { type MessageStore, readOnlyLockOf } from "@wirecat/cli-core"
 import { IDENTITY } from "../identity.js"
 
 export type OpenStore = (env: NodeJS.ProcessEnv, options?: { readOnly?: boolean }) => Promise<MessageStore>

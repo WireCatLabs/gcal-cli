@@ -575,7 +575,7 @@ find stored things by text: events, or all of messages, notes and events
 
 ### `gcal search all`
 
-search calendar events, messages from the other WireCat tools, notes and meeting transcripts, chat and summaries in the local store — best match first; not mail (the separate memo CLI searches it: memo search mail). Use it when you do not know where something was written; search events reads the calendar with all its fields
+search calendar events, messages from the other WireCat tools, notes and meeting transcripts, chat and summaries in the local store — best match first; not mail (wcat searches it: wcat search mail). Use it when you do not know where something was written; search events reads the calendar with all its fields
 
 ```sh
 gcal search all <query> [options]

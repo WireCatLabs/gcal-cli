@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { brokenKeyring, type KeyringStore, memoryKeyring, systemKeyring } from "@wirecat/cli-base"
-import { openStore, storePath } from "@wirecat/cli-core/store"
+import { openStore, storePath } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { describe, expect, it, vi } from "vitest"
 import { CALENDAR_READ_SCOPE, googleClient, moveOldSignInFile, sessionStorage, storageOf } from "./google.js"

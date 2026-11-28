@@ -7,7 +7,7 @@ import {
   type EventResponse,
   type IcsEvent,
   type StoredCalendar,
-} from "@wirecat/cli-core/calendar"
+} from "@wirecat/cli-core"
 import { entryOf } from "./calendar-source.js"
 import * as schema from "./generated/schemas.js"
 import type { CalendarEvent } from "./generated/types.js"

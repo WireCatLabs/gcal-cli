@@ -2,16 +2,23 @@ import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import {
+  type Asker,
   answerEntity,
   baseContext,
   checkApiBody,
   checkApiParameter,
   environmentOf,
   generatedApiCommand,
+  guardedWrite,
+  guardFor,
   itemOf,
+  keyedGuard,
+  type Level,
   LOCAL_READ,
+  levelFor,
   listOf,
   NO_EFFECTS,
+  newOperationId,
   outputFor,
   overrideSharedContract,
   queryTerms,
@@ -21,21 +28,12 @@ import {
   readOnlyRefusal,
   refuseUnknownPermissionKeys,
   renderAnswer,
+  type SendGuard,
   snakeKeys,
   termField,
   terminalAsker,
   withQuery,
-} from "@wirecat/cli-core/cli"
-import {
-  type Asker,
-  guardedWrite,
-  guardFor,
-  keyedGuard,
-  type Level,
-  levelFor,
-  newOperationId,
-  type SendGuard,
-} from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import * as v from "valibot"
 import { jsonObject, operationOf, operations, schemas, validateRequest } from "../api-contract.js"

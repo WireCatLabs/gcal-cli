@@ -47,7 +47,7 @@ for events and meetings in the store.
   `people link`; an event joins a Zoom or Google Meet call by join key (`meet:<code>` from the room's link, tested in
   `src/meetings.test.ts` "a synced call links to its calendar entry") and its other copies by iCalUID; an attached Drive file
   links the event to the stored document. Ambiguous links go to `links review`. Never by name or time alone.
-- **Secrets:** tokens in the system keyring through `@wirecat/cli-core/oauth` (WC-SECR), or with
+- **Secrets:** tokens in the system keyring through `@wirecat/cli-core` (WC-SECR), or with
   `--credential-storage file` in a mode-600 file in the config folder where no keyring works. Passcodes, PINs and the
   query string of a join link are never stored.
 - **Writes:** creating, changing, moving and deleting events (one occurrence, the series or `--following`), and
@@ -93,7 +93,7 @@ for events and meetings in the store.
   - A record and its transcript entries are deleted 30 days after the call
     ([ConferenceRecord](https://developers.google.com/workspace/meet/api/reference/rest/v2/conferenceRecords),
     artifacts guide). `meetings sync` names a cursor held 25 days or more in its answer. `doctor` does not: cli-core's
-    doctor opens no store, since one can hang (`appDoctorReport` in `@wirecat/cli-core/cli`).
+    doctor opens no store, since one can hang (`appDoctorReport` in `@wirecat/cli-core`).
   - A transcript is `STARTED`, `ENDED` or `FILE_GENERATED`
     ([Transcript](https://developers.google.com/workspace/meet/api/reference/rest/v2/conferenceRecords.transcripts)); a
     sync reads entries only once every transcript of the call is `FILE_GENERATED`, and otherwise leaves the call due.

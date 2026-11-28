@@ -1,7 +1,13 @@
 import { resolvePaths } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { alive, checkpointPath, readLock } from "@wirecat/cli-core/background"
-import { type AccountRemoval, accountRemoveCommand, LOCAL_READ } from "@wirecat/cli-core/cli"
+import {
+  type AccountRemoval,
+  accountRemoveCommand,
+  alive,
+  checkpointPath,
+  LOCAL_READ,
+  readLock,
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { configuration } from "../config.js"
 import { credentialsOptions } from "../google.js"

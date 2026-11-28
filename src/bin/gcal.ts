@@ -15,10 +15,7 @@ const wcat = await wcatStart({
 if (wcat.code !== undefined) {
   process.exitCode = wcat.code
 } else {
-  const [{ startCli }, { REASONS }] = await Promise.all([
-    import("@wirecat/cli-core/cli/start"),
-    import("../reasons.js"),
-  ])
+  const [{ startCli }, { REASONS }] = await Promise.all([import("@wirecat/cli-core/start"), import("../reasons.js")])
   await startCli({
     app: IDENTITY,
     reasons: REASONS,

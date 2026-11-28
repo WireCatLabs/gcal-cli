@@ -1,4 +1,4 @@
-import { EVENTS_DELETE_SERIES_KEY, EVENTS_NOTIFY_KEY } from "@wirecat/cli-core/calendar"
+import { EVENTS_DELETE_SERIES_KEY, EVENTS_NOTIFY_KEY } from "@wirecat/cli-core"
 
 export { EVENTS_DELETE_SERIES_KEY, EVENTS_NOTIFY_KEY }
 
