@@ -16,7 +16,7 @@ Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 ### Fixed
 
 - **gcal's package is smaller: it no longer carries its own copy of cli-core.** Built on `@wirecat/cli-core` 3.0.0
-  and `@wirecat/cli-base` 2.1.0. Needed for the WireCat store version 79 (memo became wcat).
+  and `@wirecat/cli-base` 2.1.0. Needed for the WireCat store version 79 (`memo` became `wcat`).
 
 ## 0.37.0 — 27.11.2026
 
