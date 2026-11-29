@@ -148,7 +148,10 @@ describe("meetings over Google Meet", () => {
     ])
     expect(first.items.map(({ ref }: Record<string, string | null>) => ref)).toEqual([null, null])
     expect((await ok("personal", "meetings", "list", "--backend", "archive")).items).toEqual([])
-    await ok("personal", "meetings", "sync", "--query", window.join(" "))
+    const stored = await ok("personal", "meetings", "sync", "--query", window.join(" "))
+    expect(stored.item.meetings).toBe(2)
+    expect(Object.keys(stored.item)).not.toEqual(expect.arrayContaining(["missing"]))
+    expect(Object.keys(stored.item)).not.toEqual(expect.arrayContaining(["meta"]))
     const again = await ok("personal", "meetings", "list", ...window)
     expect(again.items.map(({ found_in }: Record<string, string>) => found_in)).toEqual(["both", "both"])
     const calls = meet.calls.length

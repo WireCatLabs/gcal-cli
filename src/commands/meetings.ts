@@ -89,6 +89,8 @@ const withExample = (leaf: Command) => {
 const HELD_MS = 25 * 86_400_000
 const SYNC_WHY = "the run stopped before it reached every call; running it again goes on from there"
 
+type Envelope = NonNullable<Parameters<typeof itemOf>[1]>
+
 /**
  * The same sync again, as cli-core's calendar sync gives it: with the run's own `--timeout` and `--lookback-days`, never
  * `--since-time` or `--rescan`, which would read the same calls again; a run that saved nothing gets a hint instead.
@@ -97,19 +99,22 @@ const syncAnswer = (command: Command, value: Record<string, unknown>, state: Mee
   const flags = command.optsWithGlobals<{ timeout?: string; lookbackDays?: number }>()
   const limited = state.opened?.run()?.limitedBy
   const wait = limited?.details.retry_after_ms
-  const report = snakeKeys(value) as Record<string, unknown>
+  // `meetings sync --query` answers what the service could not give and whether the read was whole beside the counts.
+  const { missing, meta, ...counts } = value as Envelope & Record<string, unknown>
+  const report = snakeKeys(counts) as Record<string, unknown>
   const moved = typeof value.meetings === "number" && value.meetings > 0
   const held = state.cursor === undefined || state.cursor === null ? undefined : Date.parse(state.cursor)
   if (held !== undefined && Date.now() - held >= HELD_MS)
     report.hint =
       `the sync is held at ${state.cursor} by a call it could not finish, such as a transcript still pending; ` +
       "Google deletes a call's record and transcript 30 days after it ends"
-  if (!value.stopped && !limited) return itemOf(report)
+  if (!value.stopped && !limited) return itemOf(report, { ...(missing ? { missing } : {}), ...(meta ? { meta } : {}) })
   if (limited)
     report.hint = `Google Meet's rate limit stopped the run; run meetings sync again${typeof wait === "number" ? ` after ${Math.ceil(wait / 1000)} s` : " later"}`
   else if (!moved) report.hint = "this run saved no call: raise --timeout, then run meetings sync again"
   return itemOf(report, {
-    meta: { complete: false, ...(typeof wait === "number" ? { retry_after_ms: wait } : {}) },
+    ...(missing ? { missing } : {}),
+    meta: { ...meta, complete: false, ...(typeof wait === "number" ? { retry_after_ms: wait } : {}) },
     ...(moved || limited
       ? {
           next: [
