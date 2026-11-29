@@ -335,8 +335,10 @@ gcal personal search all "budget"                    # transcripts beside events
   and Gemini's notes, by their Drive file id. The `drive` tool reads those files; `gcal` asks for no Drive access.
 - **Linked to the event.** A call joins its calendar event by the room's link (`meet.google.com/abc-defg-hij`). Meet
   gives a call no title, so the event carries it.
-- **Live and stored at once.** `meetings list` and `meetings show` ask Google and keep what it returns, then answer
-  from the store. Each item says where it was found: `found_in` is `server`, `archive` or `both`. `--offline` and
+- **Live, and stored only by a sync.** `meetings list` and `meetings show` ask Google and never write to the store.
+  Each item says where it was found: `found_in` is `server`, `archive` or `both`. A `server` call is not stored, so
+  its `ref` and `id` are `null`. `gcal personal meetings sync --query 'started_at:[2026-11-01 TO 2026-11-30]'` keeps
+  what a list reads, and `gcal personal meetings sync --meeting <provider_id>` keeps one call. `--offline` and
   `--backend archive` read the store only. `meetings show` takes the stored number, the `meeting:` ref, or Google's id
   of the call (`provider_id`).
 - **Only your own calls are listed.** Google lists only the calls you organised. A call you joined opens by its id
