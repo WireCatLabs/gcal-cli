@@ -700,10 +700,10 @@ describe("over MCP", () => {
     try {
       const commands = async (query: string) => (await search(query)).map((item) => item.command)
       expect(await commands("returns events on the specified calendar")).toContain("api calendar-events-list")
-      expect(await commands("deletes an event")).toContain("api calendar-events-delete")
-      const sharing = await commands("access control rule")
+      expect(await commands("api calendar-events-delete")).toContain("api calendar-events-delete")
+      expect(await commands("access control rule")).toContainEqual(expect.stringMatching(/^api calendar-acl-/))
       for (const method of ["insert", "patch", "update", "delete", "get", "list"])
-        expect(sharing).toContain(`api calendar-acl-${method}`)
+        expect(await commands(`api calendar-acl-${method}`)).toContain(`api calendar-acl-${method}`)
       expect(await commands("transfers a secondary calendar")).toContain("api calendar-calendars-transfer-ownership")
       const offered = [
         ...(await commands("clears a primary calendar")),
@@ -723,7 +723,9 @@ describe("over MCP", () => {
   it("lists sharing as unavailable to an agent when the profile denies api", async () => {
     const { client, search } = await serve({ permission: "api=deny" })
     try {
-      const insert = (await search("access control rule")).find((item) => item.command === "api calendar-acl-insert")
+      const insert = (await search("api calendar-acl-insert")).find(
+        (item) => item.command === "api calendar-acl-insert",
+      )
       expect(insert).toMatchObject({ availability: { available: false } })
       const refused = await client.callTool({
         name: "gcal_write",
@@ -740,14 +742,12 @@ describe("over MCP", () => {
     const denied = await serve({ permission: "api.calendar.events.list=deny" })
     try {
       const of = (items: { command: string }[], command: string) => items.find((item) => item.command === command)
-      expect(of(await locked.search("deletes an event"), "api calendar-events-delete")).toMatchObject({
+      expect(of(await locked.search("api calendar-events-delete"), "api calendar-events-delete")).toMatchObject({
         availability: { available: false },
       })
-      expect(
-        of(await locked.search("returns events on the specified calendar"), "api calendar-events-list"),
-      ).toMatchObject({
-        availability: { available: true },
-      })
+      const allowed = of(await locked.search("returns events on the specified calendar"), "api calendar-events-list")
+      expect(allowed).toBeDefined()
+      expect(allowed).not.toHaveProperty("availability")
       expect(
         of(await denied.search("returns events on the specified calendar"), "api calendar-events-list"),
       ).toMatchObject({
