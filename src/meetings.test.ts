@@ -137,15 +137,19 @@ describe("meetings over Google Meet", () => {
     expect(meet.refusals).toEqual([])
   })
 
-  it("list asks Google for the window, keeps what it returns, and says where each call was found", async () => {
+  it("list asks Google for the window, stores nothing, and says where each call was found", async () => {
     const { ok, meet } = harness()
-    const first = await ok("personal", "meetings", "list", "started_at>=2026-11-01", "started_at<=2026-11-10")
+    const window = ["started_at>=2026-11-01", "started_at<=2026-11-10"]
+    const first = await ok("personal", "meetings", "list", ...window)
     expect(records(meet).at(-1)?.query.filter).toMatch(/^start_time>="2026-1[01]-.*" AND start_time<="2026-11-1.*"$/u)
     expect(first.items.map(({ provider_id, found_in }: Record<string, string>) => [provider_id, found_in])).toEqual([
       ["rec-2", "server"],
       ["rec-1", "server"],
     ])
-    const again = await ok("personal", "meetings", "list", "started_at>=2026-11-01", "started_at<=2026-11-10")
+    expect(first.items.map(({ ref }: Record<string, string | null>) => ref)).toEqual([null, null])
+    expect((await ok("personal", "meetings", "list", "--backend", "archive")).items).toEqual([])
+    await ok("personal", "meetings", "sync", "--query", window.join(" "))
+    const again = await ok("personal", "meetings", "list", ...window)
     expect(again.items.map(({ found_in }: Record<string, string>) => found_in)).toEqual(["both", "both"])
     const calls = meet.calls.length
     const archive = await ok("personal", "meetings", "list", "--backend", "archive")
@@ -249,6 +253,7 @@ describe("meetings over Google Meet", () => {
     const shown = await ok("personal", "meetings", "show", RECORD)
     expect(shown.missing).toEqual([expect.objectContaining({ field: "transcript" })])
     expect(shown.item.transcripts).toEqual([])
+    await ok("personal", "meetings", "sync", "--meeting", RECORD)
     expect((await ok("personal", "meetings", "show", RECORD, "--offline")).item.transcripts).toEqual([])
   })
 
