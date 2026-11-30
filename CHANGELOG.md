@@ -2,6 +2,25 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
+## 0.41.0 — 30.11.2026
+
+### Added
+
+- **`search all --quick`** finds words and word starts only, for typing as you go: no meaning, no typo fixes, and it
+  writes nothing. Built on @wirecat/cli-core 3.6.0 and @wirecat/cli-base 3.1.4 (were 3.4.1 and 2.1.0).
+- **`gcal <profile> store migrate` and the other store commands every WireCat tool has** (`info`, `check`,
+  `rebuild`, `backup`, `restore`, `decrypt`, `repair`, `reset`, `copies`, `tables`, `recover`). A search no longer builds
+  its indexes, so after an upgrade `store migrate` builds them, as `search all` says when rows are not indexed yet.
+
+### Fixed
+
+- **A search never writes to the local store**, so a store this CLI may not write is searched too. A command that
+  writes indexes what it stored when it closes the store.
+- **`session end` after `session start --credential-storage file` deletes `credentials.json`** when it held the last
+  sign-in. It was left behind as `{}`. A file that still holds another profile's sign-in is kept.
+- **The release checks keep passing after 2026-12-11.** cli-base 2.x's audit named shared differences due on
+  2026-11-27, which cli-base 3.1.4 has reviewed.
+
 ## 0.40.0 — 30.11.2026
 
 ### Added
