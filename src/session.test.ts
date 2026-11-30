@@ -727,7 +727,7 @@ describe("session start --credential-storage file", () => {
     const ended = await gcal(["personal", "session", "end", "--json"])
     expect(ended.code).toBe(0)
     expect(ended.err.split("\n").filter((line) => line.includes("could not reach the OS keyring"))).toHaveLength(1)
-    expect(JSON.parse(readFileSync(file, "utf8"))).not.toHaveProperty(["oauth:google:personal"])
+    expect(existsSync(file)).toBe(false)
   })
 
   it("moves the sign-in back to the keyring on the next keyring sign-in", async () => {
@@ -737,8 +737,7 @@ describe("session start --credential-storage file", () => {
     expect((await gcal([...start, "--credential-storage", "file"], fake)).code).toBe(0)
     expect(storageOf(env, "personal")).toBe("file")
     expect((await gcal(start, fake)).code).toBe(0)
-    const file = JSON.parse(readFileSync(join(env.GCAL_CONFIG_DIR ?? "", "credentials.json"), "utf8"))
-    expect(file["oauth:google:personal"]).toBeUndefined()
+    expect(existsSync(join(env.GCAL_CONFIG_DIR ?? "", "credentials.json"))).toBe(false)
     expect(storageOf(env, "personal")).toBe("keyring")
   })
 
