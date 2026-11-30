@@ -293,6 +293,219 @@ gcal store status
 
 **Example:** `gcal personal store status --json`
 
+### `gcal store info`
+
+the store file: where it is, its size, its schema against the one this tool speaks, which tools used it and how many rows it holds, by provider, chat kind, account, year (UTC) and attachment kind, over every account; changes nothing
+
+```sh
+gcal store info
+```
+
+**Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 12 more; every field: gcal commands info store info
+
+**Example:** `gcal personal store info`
+
+### `gcal store check`
+
+whether the store is healthy — integrity, search indexes, disk
+
+```sh
+gcal store check
+```
+
+**Returns:** store check — path, exists, ok, opens, error, checks, schema, integrity, and 11 more; every field: gcal commands info store check
+
+**Example:** `gcal personal store check`
+
+### `gcal store migrate`
+
+bring the store up to this build's schema, then normalize, index and stem the messages and notes stored before it
+
+**Changes something on this computer only.**
+
+```sh
+gcal store migrate [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--no-backup` | migrate even when no rollback copy can be written; older tools then cannot open the store again. |
+
+**Returns:** store migration — path, exists, from, to, normalized, indexed, terms, stemmed, and 2 more; every field: gcal commands info store migrate
+
+**Example:** `gcal personal store migrate`
+
+### `gcal store rebuild`
+
+rebuild the word index, its typo vocabulary, the stems, the files' word index, the notes' indexes and who took part in what, from what is stored, and drop the vectors no stored text uses; loses nothing
+
+**Changes something on this computer only.**
+
+```sh
+gcal store rebuild
+```
+
+**Returns:** store reindex — path, exists, normalized, indexed, terms, stemmed, notes_indexed, file_texts, and 2 more; every field: gcal commands info store rebuild
+
+**Example:** `gcal personal store rebuild`
+
+### `gcal store backup`
+
+copy the store into a new file, while it is in use; never overwrites a file
+
+**Changes something on this computer only.**
+
+```sh
+gcal store backup <file> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `file` | required | the new file. |
+
+| Option | What it does |
+|---|---|
+| `--encrypt` | compress and encrypt with a password, typed at a hidden prompt or piped on stdin; it is never kept — lose it and the file cannot be opened. |
+
+**Returns:** store backup — path, from, bytes, schema, rows, encrypted; every field: gcal commands info store backup
+
+**Example:** `gcal personal store backup ./backup.db`
+
+### `gcal store restore`
+
+put a backup in place of the store; the store it replaces is kept beside it, never deleted. Given a rollback copy (backups/<store>-rollback-schema-<version>-<time>.db, kept for a day before an upgrade older tools cannot open), put its tables back in the store and return it to that version instead
+
+**Changes something on this computer only.**
+
+```sh
+gcal store restore <file>
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `file` | required | a file `store backup` wrote, or a rollback copy; one written with --encrypt asks for its password. |
+
+**Returns:** store restore — path, restored_from, kept_at, schema, rolled_back, was, tables, rebuilt, and 1 more; every field: gcal commands info store restore
+
+**Example:** `gcal personal store restore ./backup.db`
+
+### `gcal store decrypt`
+
+open a file written with --encrypt into a new file; asks for its password
+
+**Changes something on this computer only.**
+
+```sh
+gcal store decrypt <file> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `file` | required | a file `store backup --encrypt` or `store export --encrypt` wrote. |
+
+| Option | What it does |
+|---|---|
+| `--output <file>` | the new file, readable only by you. |
+
+**Returns:** store decrypt — path, from, bytes; every field: gcal commands info store decrypt
+
+**Example:** `gcal personal store decrypt ./backup.enc --output ./restored.db`
+
+### `gcal store repair`
+
+bring every table to this build's shape, deleting nothing: a table of the wrong shape is kept as a copy beside a new one
+
+**Changes something on this computer only.**
+
+```sh
+gcal store repair [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--dry-run` | say what it would do, and change nothing. |
+
+**Returns:** store repair — path, exists, dry_run, repaired, indexes_created, triggers_created, mismatches, foreign_key_violations, and 1 more; every field: gcal commands info store repair
+
+**Example:** `gcal personal store repair --dry-run`
+
+### `gcal store reset`
+
+back the store up beside itself, then delete it and start an empty one at this build's schema; asks first, or --yes
+
+**Changes something on this computer only.**
+
+```sh
+gcal store reset [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--no-backup` | delete the store without backing it up first. |
+| `--dry-run` | list every table it would empty, with its rows, and delete nothing. |
+
+**Returns:** store reset — path, exists, reset, dry_run, files, bytes, schema, tables, and 4 more; every field: gcal commands info store reset
+
+**Example:** `gcal personal store reset`
+
+### `gcal store copies`
+
+the tables `store repair` kept as copies
+
+#### `gcal store copies delete`
+
+delete one copy `store repair` kept, named exactly; refuses any other table
+
+**Changes something on this computer only.**
+
+```sh
+gcal store copies delete <name>
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `name` | required | the copy's name, as `store repair` printed it. |
+
+**Returns:** store copy removal — path, deleted; every field: gcal commands info store copies delete
+
+**Example:** `gcal personal store copies delete messages_copy_1`
+
+### `gcal store tables`
+
+the tables of the local store
+
+#### `gcal store tables list`
+
+every table of the local archive: its kind (data, search index, part of a search index, internal) and its rows, a search index's rows not counted; --full adds each table's size on disk, which reads the whole file (about ten seconds for 3 GB); changes nothing
+
+```sh
+gcal store tables list [query]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+**Returns:** store table — name, kind, rows, bytes; every field: gcal commands info store tables list
+
+**Example:** `gcal personal store tables list`, `gcal personal store tables list kind:data`, `gcal personal store tables list --full --json`
+
+### `gcal store recover`
+
+check every page and search index of the store, say what is damaged, what it means and the commands that recover it; changes nothing
+
+#### `gcal store recover run`
+
+copy every readable row into a new file with the sqlite3 program, rebuild the search indexes, mentions and vector index, check it, and put it in place of the store; the damaged file is kept beside it. Refuses while a WireCat timer or process has the store
+
+**Changes something on this computer only.**
+
+```sh
+gcal store recover run
+```
+
+**Example:** `gcal personal store recover run`
+
 ## `gcal events`
 
 the account's stored events

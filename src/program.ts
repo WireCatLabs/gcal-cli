@@ -2,6 +2,7 @@ import { join } from "node:path"
 import type { KeyringStore } from "@wirecat/cli-base"
 import { resolvePaths } from "@wirecat/cli-base"
 import {
+  addStoreMaintenanceCommands,
   appMcpCommand,
   appUpdate,
   commandsCommand,
@@ -87,12 +88,19 @@ const readOnlyFlag = (program: Command) =>
 const moveSignInFile = (program: Command) =>
   program.hook("preAction", () => moveOldSignInFile(environmentOf(program).env ?? process.env))
 
+/** cli-core's calendar store group has only `status`; `search all` names `store migrate` for rows not indexed yet. */
+const storeMaintenance = (program: Command) => {
+  const store = program.commands.find((command) => command.name() === "store")
+  if (store) addStoreMaintenanceCommands(store, { app: IDENTITY }, "personal")
+}
+
 export const definition = (): ProgramDefinition => {
   const meetings = meetingsMount()
   return {
     app: IDENTITY,
     configuration,
     configure: (program) => {
+      storeMaintenance(program)
       placeInSections(program)
       readOnlyFlag(program)
       moveSignInFile(program)

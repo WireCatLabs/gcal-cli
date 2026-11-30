@@ -3,6 +3,10 @@
 - **`search all --quick`** finds words and word starts only, for typing as you go: no meaning, no typo fixes, and it
   writes nothing. Built on @wirecat/cli-core 3.6.0 and @wirecat/cli-base 3.1.4 (were 3.4.1 and 2.1.0).
 
+- **`gcal <profile> store migrate` and the other store commands every WireCat tool has** (`info`, `check`,
+  `rebuild`, `backup`, `restore`, `decrypt`, `repair`, `reset`, `copies`, `tables`, `recover`). A search no longer builds
+  its indexes, so after an upgrade `store migrate` builds them, as `search all` says when rows are not indexed yet.
+
 ### Fixed
 
 - **A search never writes to the local store**, so a store this CLI may not write is searched too. A command that

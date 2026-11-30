@@ -77,6 +77,13 @@
       }
     },
     {
+      "id": "candidate-store-migrate",
+      "args": ["contract", "store", "migrate", "--json"],
+      "exit": 0,
+      "stream": "stdout",
+      "kind": "json"
+    },
+    {
       "id": "candidate-search",
       "args": ["contract", "search", "events", "wirecat-synthetic-event-canary", "--exact", "--json"],
       "exit": 0,
