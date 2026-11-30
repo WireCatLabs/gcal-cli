@@ -354,19 +354,30 @@ describe("calendar commands over Google", () => {
   })
 
   it("a full list that comes back empty is held, and --allow-deletions lets it through", async () => {
-    const { json, google } = harness()
-    await json("personal", "sync")
-    const stored = (await json("personal", "events", "list", "--limit", "1000")).items.length
-    expect(stored).toBeGreaterThan(0)
-    google.emptyCalendars()
-    const held = await json("personal", "sync", "--rescan")
-    expect(JSON.stringify(held.item)).toMatch(/sync --allow-deletions \d+/)
-    const kept = (await json("personal", "events", "list", "--limit", "1000")).items
-    expect(kept.filter(({ status }: { status: string }) => status === "cancelled")).toEqual([])
-    expect(kept).toHaveLength(stored)
-    await json("personal", "sync", "--rescan", "--allow-deletions", "1000")
-    const after = (await json("personal", "events", "list", "--limit", "1000")).items
-    expect(after.map(({ status }: { status: string }) => status)).toEqual(Array(stored).fill("cancelled"))
+    // Before the day's first event, so every listed event is one the sync may mark deleted. The clock moves between
+    // rounds: an entry counts as unseen only when last seen before the round started.
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-11-02T09:52:00+01:00"))
+    const tick = () => vi.setSystemTime(Date.now() + 60_000)
+    try {
+      const { json, google } = harness()
+      await json("personal", "sync")
+      const stored = (await json("personal", "events", "list", "--limit", "1000")).items.length
+      expect(stored).toBeGreaterThan(0)
+      google.emptyCalendars()
+      tick()
+      const held = await json("personal", "sync", "--rescan")
+      expect(JSON.stringify(held.item)).toMatch(/sync --allow-deletions \d+/)
+      const kept = (await json("personal", "events", "list", "--limit", "1000")).items
+      expect(kept.filter(({ status }: { status: string }) => status === "cancelled")).toEqual([])
+      expect(kept).toHaveLength(stored)
+      tick()
+      await json("personal", "sync", "--rescan", "--allow-deletions", "1000")
+      const after = (await json("personal", "events", "list", "--limit", "1000")).items
+      expect(after.map(({ status }: { status: string }) => status)).toEqual(Array(stored).fill("cancelled"))
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("search finds a synced event by its words", async () => {
