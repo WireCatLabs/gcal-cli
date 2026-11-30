@@ -252,6 +252,13 @@ describe("calendar commands over Google", () => {
     ])
   })
 
+  it("store migrate builds the search indexes, which a search never builds", async () => {
+    const { json } = harness()
+    await json("personal", "sync")
+    expect((await json("personal", "store", "migrate")).item).toMatchObject({ upkeep: expect.any(Object) })
+    expect((await json("personal", "search", "events", "planning")).items.length).toBeGreaterThan(0)
+  })
+
   it("a sync its budget stops answers partial with the command to continue, and the next run goes on", async () => {
     const { gcal, json, google } = harness()
     const stopped = await json("personal", "sync", "--max-pages", "2")

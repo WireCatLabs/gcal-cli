@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**273 ✅ · 366 ⛔ · 0 ❌** — 115 commands, 524 options.
+**274 ✅ · 385 ⛔ · 0 ❌** — 128 commands, 531 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -43,6 +43,25 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `sync` | `--max-pages` | ✅ |  |
 | `sync` | `--embed` | ✅ |  |
 | `store status` |  | ✅ |  |
+| `store info` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store check` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store migrate` |  | ✅ |  |
+| `store migrate` | `--no-backup` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store rebuild` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store backup` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store backup` | `--encrypt` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store restore` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store decrypt` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store decrypt` | `--output` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store repair` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store repair` | `--dry-run` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store reset` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store reset` | `--no-backup` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store reset` | `--dry-run` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store copies delete` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store tables list` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store recover` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store recover run` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
 | `events list` |  | ✅ |  |
 | `events list` | `--limit` | ✅ |  |
 | `events list` | `--page` | ✅ |  |
@@ -111,6 +130,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search all` | `--limit` | ✅ |  |
 | `search all` | `--page` | ✅ |  |
 | `search all` | `--exact` | ✅ |  |
+| `search all` | `--quick` | ⛔ | cli-core's search all; its search-all-quick tests drive it, and the flag only narrows the shared search |
 | `search all` | `--timezone` | ✅ |  |
 | `search events` |  | ✅ |  |
 | `search events` | `--limit` | ✅ |  |
