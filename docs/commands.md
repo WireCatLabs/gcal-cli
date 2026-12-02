@@ -155,7 +155,7 @@ gcal calendars list [query]
 |---|---|---|
 | `query` | optional | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** calendar — id, external_id, title, timezone, access_role, primary, synced, seen_at; every field: gcal commands info calendars list
+**Returns:** calendar — id, external_id, title, timezone, access_role, primary, synced, seen_at, and 1 more; every field: gcal commands info calendars list
 
 **Example:** `gcal personal calendars list --json`, `gcal personal calendars list synced:true`
 
@@ -173,7 +173,7 @@ gcal calendars sync <calendar>
 |---|---|---|
 | `calendar` | required | the calendar's id, the provider's id, or its title. |
 
-**Returns:** calendar — id, external_id, title, timezone, access_role, primary, synced, seen_at; every field: gcal commands info calendars sync
+**Returns:** calendar — id, external_id, title, timezone, access_role, primary, synced, seen_at, and 1 more; every field: gcal commands info calendars sync
 
 **Example:** `gcal personal calendars sync 3`
 
@@ -191,7 +191,7 @@ gcal calendars unsync <calendar>
 |---|---|---|
 | `calendar` | required | the calendar's id, the provider's id, or its title. |
 
-**Returns:** calendar — id, external_id, title, timezone, access_role, primary, synced, seen_at; every field: gcal commands info calendars unsync
+**Returns:** calendar — id, external_id, title, timezone, access_role, primary, synced, seen_at, and 1 more; every field: gcal commands info calendars unsync
 
 **Example:** `gcal personal calendars unsync 3`
 
@@ -213,7 +213,7 @@ gcal calendars add <url> [options]
 |---|---|
 | `--title <title>` | the calendar's title; the feed's own name if not given. |
 
-**Returns:** calendar feed — id, external_id, title, timezone, access_role, primary, synced, seen_at, and 2 more; every field: gcal commands info calendars add
+**Returns:** calendar feed — id, external_id, title, timezone, access_role, primary, synced, seen_at, and 3 more; every field: gcal commands info calendars add
 
 **Example:** `gcal personal calendars add webcal://example.com/holidays.ics --title Holidays`
 
@@ -231,7 +231,7 @@ gcal calendars remove <calendar>
 |---|---|---|
 | `calendar` | required | the feed calendar's id, its ics: id, or its title. |
 
-**Returns:** calendar feed removal — id, external_id, title, timezone, access_role, primary, synced, seen_at, and 2 more; every field: gcal commands info calendars remove
+**Returns:** calendar feed removal — id, external_id, title, timezone, access_role, primary, synced, seen_at, and 3 more; every field: gcal commands info calendars remove
 
 **Example:** `gcal personal calendars remove 7`
 
@@ -252,7 +252,7 @@ gcal calendars busy [query] [options]
 | `--duration-minutes <minutes>` | find free stretches at least this long, 5–1440. |
 | `--hours <from-to>` | working hours in your time zone, Monday to Friday, with --duration-minutes. Default: `09:00-17:00`. |
 
-**Returns:** calendar busy — starts_at, ends_at, timezone, calendars, slots, unknown; every field: gcal commands info calendars busy
+**Returns:** calendar busy — starts_at, ends_at, timezone, calendars, starts_at_local, ends_at_local, slots, unknown; every field: gcal commands info calendars busy
 
 **Example:** `gcal personal calendars busy person:ana@example.com --json`, `gcal personal calendars busy starts_at>=2026-11-02 ends_at<=2026-11-06 person:ana@example.com --duration-minutes 30 --hours 10:00-16:00`
 
@@ -289,7 +289,7 @@ how far each synced calendar's sync is: entries done, partial or complete, and w
 gcal store status
 ```
 
-**Returns:** calendar sync progress — calendar_id, external_id, title, round, job, profile, done, total, and 5 more; every field: gcal commands info store status
+**Returns:** calendar sync progress — calendar_id, external_id, title, round, job, profile, done, total, and 6 more; every field: gcal commands info store status
 
 **Example:** `gcal personal store status --json`
 
@@ -385,7 +385,7 @@ gcal store restore <file>
 |---|---|---|
 | `file` | required | a file `store backup` wrote, or a rollback copy; one written with --encrypt asks for its password. |
 
-**Returns:** store restore — path, restored_from, kept_at, schema, rolled_back, was, tables, rebuilt, and 1 more; every field: gcal commands info store restore
+**Returns:** store restore — path, restored_from, kept_at, schema, kept_at_local, rolled_back, was, tables, and 2 more; every field: gcal commands info store restore
 
 **Example:** `gcal personal store restore ./backup.db`
 
@@ -528,7 +528,7 @@ gcal events list [query] [options]
 | `--page <n>` | which page, starting at 1. |
 | `--source <accounts>` | calendar accounts held in the store to read as one list: all, a provider, or a list such as gcal:work,gcal:personal or group:<name>; the profile's account when absent. |
 
-**Returns:** event — id, event_series_id, title, description, location, starts_at, ends_at, timezone, and 13 more; every field: gcal commands info events list
+**Returns:** event — id, event_series_id, title, description, location, starts_at, ends_at, timezone, and 20 more; every field: gcal commands info events list
 
 **Example:** `gcal personal events list 'starts_at:[2026-11-02 TO 2026-11-07}' --json`, `gcal personal events list ends_at>=today person:ana@example.com`, `gcal personal events list overlapping:true --source all`
 
@@ -566,7 +566,7 @@ gcal events show <event>
 |---|---|---|
 | `event` | required | the event's id, or event:<id>. |
 
-**Returns:** calendar event — id, event_series_id, title, description, location, starts_at, ends_at, timezone, and 18 more; every field: gcal commands info events show
+**Returns:** calendar event — id, event_series_id, title, description, location, starts_at, ends_at, timezone, and 25 more; every field: gcal commands info events show
 
 **Example:** `gcal personal events show event:42 --json`
 
@@ -610,7 +610,7 @@ gcal events remind [program] [options]
 | `--due-within <duration>` | the events that start within this long from now, 1m to 1d. Default: `10m`. |
 | `--dry-run` | say what it would remind; run nothing, sync nothing, remember nothing. |
 
-**Returns:** calendar reminder — id, event_series_id, title, description, location, starts_at, ends_at, timezone, and 9 more; every field: gcal commands info events remind
+**Returns:** calendar reminder — id, event_series_id, title, description, location, starts_at, ends_at, timezone, and 15 more; every field: gcal commands info events remind
 
 **Example:** `gcal personal events remind --due-within 10m`, `gcal personal events remind --due-within 15m -- /home/me/bin/meeting-reminder`
 
@@ -808,7 +808,7 @@ gcal search all <query> [options]
 | `--quick` | words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written. |
 | `--timezone <zone>` | the IANA timezone for calendar date boundaries. |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 20 more; every field: gcal commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 22 more; every field: gcal commands info search all
 
 **Example:** `gcal personal search all roadmap`, `gcal personal search all "quarterly review" --source telegram,gcal --json`
 
@@ -832,7 +832,7 @@ gcal search events <query> [options]
 | `--newest` | latest start first instead of best first. |
 | `--backend <archive\|server\|both>` | where to search: archive, the local store, or server, the provider's own search over the synced calendars, earliest first; both gives the store's hits, each the provider also found marked server, then the provider's other hits, one page with no cursor. One of: `archive`, `server`, `both`. Default: `archive`. |
 
-**Returns:** calendar search hit — provider, account, title, starts_at, ends_at, all_day, status, location, and 9 more; every field: gcal commands info search events
+**Returns:** calendar search hit — provider, account, title, starts_at, ends_at, all_day, status, location, and 12 more; every field: gcal commands info search events
 
 **Example:** `gcal personal search events roadmap planning --json`, `gcal personal search events --backend server quarterly review`, `gcal personal search events --backend both quarterly review`
 
@@ -936,7 +936,7 @@ gcal meetings list [query] [options]
 | `--limit <n>` | meetings per page; the profile's defaults.limit when absent. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** meeting — ref, id, provider_id, provider, account, title, url, started_at, and 12 more; every field: gcal commands info meetings list
+**Returns:** meeting — ref, id, provider_id, provider, account, title, url, started_at, and 16 more; every field: gcal commands info meetings list
 
 **Next usually:** `gcal meetings show <meeting>`, `gcal meetings transcript <meeting>`, `gcal meetings export <meeting>`
 
@@ -958,7 +958,7 @@ gcal meetings show <meeting> [options]
 |---|---|
 | `--backend <archive\|server\|both>` | where to read: the store (archive), the service (server), or both, never stored (default: both). |
 
-**Returns:** meeting details — ref, id, provider_id, provider, account, title, url, started_at, and 21 more; every field: gcal commands info meetings show
+**Returns:** meeting details — ref, id, provider_id, provider, account, title, url, started_at, and 25 more; every field: gcal commands info meetings show
 
 **Next usually:** `gcal meetings transcript <meeting>`, `gcal meetings export <meeting>`, `gcal meetings update <meeting>`
 
@@ -980,7 +980,7 @@ gcal meetings transcript <meeting> [options]
 |---|---|
 | `--history` | include superseded transcript versions. |
 
-**Returns:** meeting transcript — ref, meeting, source, language, superseded_at, created_at, lines, untrusted; every field: gcal commands info meetings transcript
+**Returns:** meeting transcript — ref, meeting, source, language, superseded_at, created_at, lines, superseded_at_local, and 2 more; every field: gcal commands info meetings transcript
 
 **Example:** `gcal personal meetings transcript 1 --json`
 
@@ -2446,7 +2446,7 @@ gcal runs list [query] [options]
 | `--limit <n>` | how many to show. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** run — run_id, command, started_at, status, cli_version, profile, completed_at, requests, and 23 more; every field: gcal commands info runs list
+**Returns:** run — run_id, command, started_at, status, cli_version, profile, started_at_local, completed_at, and 25 more; every field: gcal commands info runs list
 
 **Example:** `gcal personal runs list --limit 10`
 
@@ -2466,7 +2466,7 @@ gcal runs show <run-id> [options]
 |---|---|
 | `--problems` | only failed responses, warnings and crashes. |
 
-**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 22 more; every field: gcal commands info runs show
+**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 24 more; every field: gcal commands info runs show
 
 **Example:** `gcal personal runs show run-101`
 
