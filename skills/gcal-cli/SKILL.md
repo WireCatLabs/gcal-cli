@@ -1,9 +1,10 @@
 ---
 name: gcal-cli
 description: >-
-  Read and change the owner's Google Calendar with gcal, a WireCat CLI with JSON answers. Use for what is on a day or
-  week, when a meeting is and who comes, free time, what changed or clashes, a meeting brief or digest, Google Meet
-  calls and transcripts, and creating, changing or answering events when the owner asks.
+  Act on the owner's Google Calendar with gcal: sync calendars, find free time, write a meeting brief, get Google Meet
+  transcripts, and create, change or answer events when the owner asks. To find or read an event, a day's agenda or
+  who comes (even when the question names the calendar), start with `wcat search all`; gcal's own reads are the
+  fallback when wcat is not installed.
 metadata:
   openclaw:
     requires:
@@ -30,9 +31,11 @@ none is given, run a command without one and read the profiles the error lists. 
 
 ## Typical flow
 
-1. `gcal <profile> sync --json` when the owner wants today's state; running it again is safe.
-2. Read the store: `gcal <profile> events list 'starts_at:[2026-11-16 TO 2026-11-23}' person:ana@example.com --json`,
-   then `events show event:<id>`. Without a time term the list starts today.
+1. `wcat search all '<a few key words>' --compact` finds a meeting by its words; a day or week:
+   `wcat events list 'starts_at:[2026-11-16 TO 2026-11-23}' --compact`. Without wcat:
+   `gcal <profile> events list 'starts_at:[2026-11-16 TO 2026-11-23}' person:ana@example.com --json`, then
+   `events show event:<id>`. Without a time term the list starts today.
+2. `gcal <profile> sync --json` when the owner wants today's state; running it again is safe.
 3. Plan from the answer's clock, never your own: `meta.now`, `meta.now_local` and `meta.timezone`.
 4. Free time: `gcal <profile> calendars busy person:<email> --duration-minutes 30 --json` gives `slots` free for
    everyone.
@@ -62,6 +65,8 @@ Add `--json` and read stdout; an error is JSON on stderr with a `code` and `reas
 - Guessing between calendars that share a name (`calendar.ambiguous`): pick one by id, or ask the owner.
 - Saying "nothing happened" from an empty list: the store may lack it; with `meta.complete: false` say the answer
   may be incomplete.
+- Answering "the calendar is not connected": no profile or no calendar here, try `wcat search all` before you say
+  it is not there.
 - Repeating a create after `outcome_unknown` without `--operation-id <id>`: that makes a second event.
 - Reading `gcal commands --json` whole: read `gcal commands <group>` or one `<command> --help` instead.
 
