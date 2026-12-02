@@ -749,20 +749,44 @@ describe("calendars busy over Google", () => {
       {
         calendar: expect.any(String),
         id: "owner@example.com",
-        busy: [{ starts_at: "2026-11-02T09:00:00.000Z", ends_at: "2026-11-02T10:00:00.000Z" }],
+        busy: [
+          {
+            starts_at: "2026-11-02T09:00:00.000Z",
+            starts_at_local: "2026-11-02T10:00:00.000+01:00",
+            ends_at: "2026-11-02T10:00:00.000Z",
+            ends_at_local: "2026-11-02T11:00:00.000+01:00",
+          },
+        ],
       },
       {
         person: "ana@example.com",
         id: "ana@example.com",
         busy: [
-          { starts_at: "2026-11-01T23:00:00.000Z", ends_at: "2026-11-02T08:30:00.000Z" },
-          { starts_at: "2026-11-02T11:00:00.000Z", ends_at: "2026-11-02T12:00:00.000Z" },
+          {
+            starts_at: "2026-11-01T23:00:00.000Z",
+            starts_at_local: "2026-11-02T00:00:00.000+01:00",
+            ends_at: "2026-11-02T08:30:00.000Z",
+            ends_at_local: "2026-11-02T09:30:00.000+01:00",
+          },
+          {
+            starts_at: "2026-11-02T11:00:00.000Z",
+            starts_at_local: "2026-11-02T12:00:00.000+01:00",
+            ends_at: "2026-11-02T12:00:00.000Z",
+            ends_at_local: "2026-11-02T13:00:00.000+01:00",
+          },
         ],
       },
       { person: "bo@example.com", id: "bo@example.com", busy: [], error: "notFound" },
     ])
     // Madrid is UTC+1 on 2 November: working hours 08:00-13:00 are 07:00Z-12:00Z.
-    expect(answer.slots).toEqual([{ starts_at: "2026-11-02T10:00:00.000Z", ends_at: "2026-11-02T11:00:00.000Z" }])
+    expect(answer.slots).toEqual([
+      {
+        starts_at: "2026-11-02T10:00:00.000Z",
+        starts_at_local: "2026-11-02T11:00:00.000+01:00",
+        ends_at: "2026-11-02T11:00:00.000Z",
+        ends_at_local: "2026-11-02T12:00:00.000+01:00",
+      },
+    ])
     expect(answer.unknown).toEqual(["bo@example.com"])
     expect((await json("personal", "people", "list")).items).not.toContainEqual(
       expect.objectContaining({ email: "bo@example.com" }),
