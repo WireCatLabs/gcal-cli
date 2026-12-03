@@ -2,6 +2,26 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
+## 0.41.1 — 03.12.2026
+
+### Fixed
+
+- **Times show in your own time zone, with the offset.** Text output prints times as `2026-01-15 00:30 +01:00`, and a
+  `--compact` row prints the whole date with its year, such as `2026-06-10 14:33 +02:00`, not `06-10 12:33`. A
+  `--json` answer keeps every UTC field and adds `<field>_local` beside it, such as `starts_at_local` in
+  `calendars busy`, with the zone in `meta.timezone`. This comes with cli-core 3.9.0 and cli-base 3.2.1, which also
+  give a shorter first `--help` screen and an index for a long `commands` list.
+- **The agent skill is shorter and starts with `wcat search all`.** `SKILL.md` keeps the typical flow, the
+  boundaries and the common mistakes, and points to its references (`gcal skill show events`, `prepare`,
+  `changing`, `meet`, `calendars`, `api`, `mcp`) for the rest. Agents search with wcat first and use `gcal`'s own
+  search when wcat is not installed.
+- **`gcal --help` names `events prepare`** among the things you can do, in place of the `--read-only` line.
+- **The agent skill sends every calendar read to wcat, even a question that names the calendar.** Its description
+  keeps sync, free time, briefs, Meet and event changes for `gcal`, and says to find or read an event with
+  `wcat search all` first; `gcal`'s own reads are the fallback when wcat is not installed. The typical flow starts with
+  `wcat search all` or `wcat events list`, and with no profile or no calendar the agent tries wcat before it says an
+  event is not there.
+
 ## 0.41.0 — 30.11.2026
 
 ### Added
