@@ -5,7 +5,7 @@ import { memoryKeyring } from "@wirecat/cli-base"
 import { itemEnvelopeSchema, listEnvelopeSchema } from "@wirecat/cli-base/standards"
 import { rememberAccount, run as runShared } from "@wirecat/cli-core"
 import * as v from "valibot"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { CALENDAR_READ_SCOPE, sessionStorage } from "./google.js"
 import { EVENTS_SCOPE, MEET_READ_SCOPE, MEET_WRITE_SCOPE } from "./grants.js"
 import { IDENTITY } from "./identity.js"
@@ -481,10 +481,17 @@ describe("the shared meetings commands over stored Meet calls", () => {
   })
 
   it("sync --rescan and --lookback-days read the calls again and keep one row each", async () => {
-    const { ok, raw } = await synced()
-    expect((await ok("personal", "meetings", "sync", "--rescan")).item.meetings).toBe(2)
-    expect((await raw(["personal", "meetings", "sync", "--lookback-days", "3", "--jsonl"])).code).toBe(0)
-    expect((await ok("personal", "meetings", "list", "--offline")).items).toHaveLength(2)
+    // --rescan reads the 30 days before now, so the sample calls of November stay inside it only on a fixed clock.
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-11-20T12:00:00Z"))
+    try {
+      const { ok, raw } = await synced()
+      expect((await ok("personal", "meetings", "sync", "--rescan")).item.meetings).toBe(2)
+      expect((await raw(["personal", "meetings", "sync", "--lookback-days", "3", "--jsonl"])).code).toBe(0)
+      expect((await ok("personal", "meetings", "list", "--offline")).items).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("GCAL_READ_ONLY with no store reads an empty one and creates no wirecat.db", async () => {
