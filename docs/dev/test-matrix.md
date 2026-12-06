@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**274 ✅ · 385 ⛔ · 0 ❌** — 128 commands, 531 options.
+**273 ✅ · 386 ⛔ · 0 ❌** — 128 commands, 531 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `sync` | `--rescan` | ✅ |  |
 | `sync` | `--allow-deletions` | ✅ |  |
 | `sync` | `--max-pages` | ✅ |  |
-| `sync` | `--embed` | ✅ |  |
+| `sync` | `--embed` | ⛔ | hidden and kept only so old scripts still run: every sync embeds without it; src/calendar.test.ts checks that a plain sync names a missing meaning model |
 | `store status` |  | ✅ |  |
 | `store info` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
 | `store check` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
