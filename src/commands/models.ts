@@ -2,7 +2,7 @@ import { environmentOf, modelCatalogueCommand, outputFor, profileFree, renderAns
 import type { Command } from "commander"
 import { IDENTITY } from "../identity.js"
 
-/** The text models `search` and `sync --embed` use, in the folder every WireCat CLI shares. */
+/** The text models `search` and `sync` use, in the folder every WireCat CLI shares. */
 export const modelsCommand = (): Command => {
   let running: Command | undefined
   const environment = () => (running ? environmentOf(running) : {})

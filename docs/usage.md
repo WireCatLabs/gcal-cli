@@ -110,10 +110,9 @@ lists a year back and three months ahead; each later one asks Google only for wh
 sync at first; `calendars list` shows the rest, and `calendars sync` adds one:
 
 ```sh
-gcal personal sync                          # what changed since the last sync
+gcal personal sync                          # what changed since the last sync, indexed for search by meaning
 gcal personal calendars list                # every calendar of the account, and which of them sync
 gcal personal calendars sync 3             # sync calendar 3 of the list from now on; unsync stops it
-gcal personal sync --embed                  # also index new events for search by meaning
 gcal personal store status                  # how far each calendar's sync is, and when it last moved
 ```
 
@@ -128,9 +127,11 @@ and a `sync.partial` issue for each failed calendar; `synced` holds every calend
 ones, and `hint` names them. Running `sync` again is safe.
 
 A repeating event's slots are read one by one, cancelled slots included. A deleted event in the past keeps its record;
-a deleted future event is marked cancelled. `--embed` needs the meaning model, which `gcal` never downloads by itself:
-`gcal models download e5-small` fetches it once into the folder every WireCat tool shares, and `gcal models list`
-shows which models are there.
+a deleted future event is marked cancelled. Every sync then indexes the new events for search by meaning, until its
+time limit; events it did not get to are indexed by the next sync. That needs the meaning model, which `gcal` never
+downloads by itself: without it the sync still saves the events, answers complete and names the download in `missing`
+and `next`. `gcal models download e5-small` fetches it once into the folder every WireCat tool shares, and
+`gcal models list` shows which models are there.
 
 `gcal` never stores a meeting's passcode or PIN. A join link is kept without its query string, and a line of the
 description that names a passcode, a password or a PIN is dropped.

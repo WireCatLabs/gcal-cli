@@ -282,7 +282,7 @@ describe("calendar commands over Google", () => {
     expect(text.err.trim().split("\n").at(-1)).toContain("gcal personal sync --max-pages 2")
     const done = await json("personal", "sync")
     expect(done.item).toMatchObject({ state: "complete", complete: true })
-    expect(done.next).toBeUndefined()
+    expect(done.next).toEqual([expect.objectContaining({ step: "models.download" })])
     expect((await json("personal", "store", "status")).items).toMatchObject([{ state: "complete" }])
   })
 
@@ -663,11 +663,14 @@ describe("calendar commands over Google", () => {
     expect((await gcal("personal", "links", "resolve", "1", "apart", "--jsonl")).code).not.toBe(0)
   })
 
-  it("sync --embed syncs, then says the meaning model is not downloaded", async () => {
+  it("sync saves the events, then names the meaning model to download and still answers complete", async () => {
     const { gcal, json } = harness()
-    const answer = await gcal("personal", "sync", "--embed", "--json")
-    expect(answer.code).not.toBe(0)
-    expect(JSON.parse(answer.err.trim().split("\n").at(-1) ?? "{}").error.code).toBe("not_found")
+    const answer = await gcal("personal", "sync", "--json")
+    expect(answer.code).toBe(0)
+    const { meta, missing, next } = JSON.parse(answer.out)
+    expect(meta.complete).toBe(true)
+    expect(missing).toEqual([expect.objectContaining({ step: "models.download" })])
+    expect(next).toEqual([expect.objectContaining({ step: "models.download" })])
     expect(
       (await json("personal", "events", "list", "ends_at>=2026-11-02", "starts_at<=2026-11-04")).items.length,
     ).toBeGreaterThan(0)
