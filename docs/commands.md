@@ -258,7 +258,7 @@ gcal calendars busy [query] [options]
 
 ## `gcal sync`
 
-bring the synced calendars up to date: what changed since the last sync, or everything with --rescan; a run stops before its deadline or --max-pages and the next one goes on from there
+bring the synced calendars up to date: what changed since the last sync, or everything with --rescan; a run stops before its deadline or --max-pages and the next one goes on from there; then it embeds the events not yet found by meaning, with a model already downloaded, until the deadline
 
 **Changes something on this computer only.**
 
@@ -271,11 +271,10 @@ gcal sync [options]
 | `--rescan` | list every synced calendar's window again, dropping a round in progress. |
 | `--allow-deletions <count>` | let this run mark deleted up to this many of what its full list no longer has, when the guard holds it. |
 | `--max-pages <pages>` | at most this many requests to the provider in this run; as many as fit the deadline if not given. |
-| `--embed` | also index new events for meaning search, with a model already downloaded. |
 
 **Returns:** calendar sync — provider, account_id, window, calendars, synced, not_synced, complete, state, and 5 more; every field: gcal commands info sync
 
-**Example:** `gcal personal sync`, `gcal personal sync --rescan --embed`, `gcal personal sync --timeout 2m`
+**Example:** `gcal personal sync`, `gcal personal sync --rescan`, `gcal personal sync --timeout 2m`
 
 ## `gcal store`
 
@@ -1047,7 +1046,7 @@ gcal meetings sync [options]
 | `--lookback-days <days>` | revisit recent occurrences for late transcripts (0–31). |
 | `--rescan` | read the last 30 days again, not only what came after the last sync. |
 | `--query <query>` | store what `meetings list <query>` finds on the service and shows unstored; the sync's position stays. |
-| `--meeting <id>` | store one meeting as `meetings show` reads it, with its people, transcript and documents: its number, ref or the service's id. |
+| `--meeting <id>` | store one meeting as `meetings show` reads it, with its people, transcript, documents and files: its number, ref or the service's id. |
 
 **Returns:** meeting ingestion — meetings, participants, transcript_rows, summaries, warnings, timezone; every field: gcal commands info meetings sync
 

@@ -25,6 +25,13 @@ const LONG_RUNNING = `starts an HTTP server or a background process that runs un
 
 export const UNTESTED: { command: string; option?: string; reason: string }[] = [
   {
+    command: "sync",
+    option: "--embed",
+    reason:
+      "hidden and kept only so old scripts still run: every sync embeds without it; src/calendar.test.ts checks " +
+      "that a plain sync names a missing meaning model",
+  },
+  {
     command: "session start",
     option: "--answer-stdin",
     reason: "cli-core's oauthSessionCommand; its oauth-session tests answer the redirect on stdin",
