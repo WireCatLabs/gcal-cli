@@ -352,7 +352,7 @@ describe("writes", () => {
     expect(failure((await gcal(share)).err).code).toBe("confirmation_required")
     const shared = failure((await gcal([...share, "--yes"])).err)
     expect(shared.reason).toBe("oauth.scope-missing")
-    expect(shared.message).toContain("gcal personal session start --access read --grant sharing,")
+    expect(shared.message).toContain("gcal personal session start --grant sharing,")
     const give = [
       ...["personal", "api", "calendar-calendars-transfer-ownership", "--calendar-id", "team@example.com"],
       "--use-admin-access",

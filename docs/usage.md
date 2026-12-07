@@ -69,8 +69,9 @@ permission:
 Google's lists: [Calendar scopes](https://developers.google.com/workspace/calendar/api/auth) and
 [Meet scopes](https://developers.google.com/workspace/meet/api/guides/authenticate-authorize). `--grant write` stays
 accepted and changes nothing: write is the default. A new sign-in replaces the permissions a profile held, so
-`session start` asks again for every grant the profile holds now; only `--access read` leaves write out. To drop
-`sharing` or `meetings`, run `session end` first.
+`session start` asks again for every grant the profile holds now. `--access read` is a read-only sign-in: it leaves
+out write and `sharing`, keeps `meetings` (a read) if held, and refuses `--grant write` or `--grant sharing`. To drop
+`meetings`, run `session end` first.
 
 Without `--client-file` or `--client-id`, `gcal` signs in through your own app when `GCAL_GOOGLE_CLIENT_ID` or the
 `google_client_id` setting names one, and through WireCat's Google app otherwise: see [connect your Google account](installation.md#connect-your-google-account). Add `--no-browser` to get the sign-in address on

@@ -36,12 +36,19 @@ export const grantsOf = (scopes: readonly string[]): Grant[] =>
 export const ACCESS_LEVELS = ["read", "write"] as const
 export type Access = (typeof ACCESS_LEVELS)[number]
 
+/** The grants that change something at Google; `--access read` asks for none of them. */
+export const WRITE_GRANTS: readonly Grant[] = ["write", "sharing"]
+
 /**
  * What a sign-in asks for: write unless `--access read`, the extras named, and the extras the profile holds. A new
  * sign-in replaces every scope, so leaving a held one out would take it away.
  */
 export const grantsToAsk = (access: Access, named: readonly Grant[], held: readonly Grant[]): Grant[] =>
-  GRANTS.filter((grant) => (grant === "write" ? access === "write" : named.includes(grant) || held.includes(grant)))
+  GRANTS.filter((grant) => {
+    if (grant === "write") return access === "write"
+    if (access === "read" && WRITE_GRANTS.includes(grant)) return false
+    return named.includes(grant) || held.includes(grant)
+  })
 
 /** What `session status` and the sign-in answer show of the provider's side. */
 export const providerAccess = (scopes: readonly string[] | undefined): "read" | "read-write" | "unknown" =>

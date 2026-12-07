@@ -34,6 +34,7 @@ import {
   MEET_WRITE_SCOPE,
   providerAccess,
   scopesFor,
+  WRITE_GRANTS,
 } from "../grants.js"
 import { IDENTITY } from "../identity.js"
 import { savedAccount } from "../session.js"
@@ -107,11 +108,15 @@ const START_OPTIONS = [
   ).argParser(grantList),
 ]
 
-/** Write unless `--access read`, the extras named, and those the profile's sign-in holds now. */
+/** Write unless `--access read`, which also leaves sharing out; the extras named, and those the profile holds now. */
 const grantsAsked = (command: Command): Grant[] => {
   const { access = "write", grant = [] } = command.opts<StartOptions>()
-  if (access === "read" && grant.includes("write"))
-    throw new CliError("validation_error", "--access read and --grant write ask for opposite things; choose one")
+  const writes = grant.filter((one) => WRITE_GRANTS.includes(one))
+  if (access === "read" && writes.length)
+    throw new CliError(
+      "validation_error",
+      `--access read and --grant ${writes.join(",")} ask for opposite things; choose one`,
+    )
   return grantsToAsk(access, grant, grantsOf(heldScopes(command)))
 }
 

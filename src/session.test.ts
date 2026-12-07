@@ -279,7 +279,7 @@ describe("session start", () => {
     )
   })
 
-  it("a sign-in again keeps the grants held; only --access read drops write", async () => {
+  it("a sign-in again keeps the grants held; only --access read drops write and sharing", async () => {
     const { gcal, opened } = harness()
     const file = clientFile()
     const shared = google({ scope: `${GRANTED} ${ACLS_SCOPE} ${MEET_READ_SCOPE} ${MEET_WRITE_SCOPE}` })
@@ -292,12 +292,30 @@ describe("session start", () => {
     )
     const read = await gcal(
       ["personal", "session", "start", "--client-file", file, "--access", "read", "--json"],
-      google({ scope: `${READ_ONLY} ${ACLS_SCOPE} ${MEET_READ_SCOPE}` }),
+      google({ scope: `${READ_ONLY} ${MEET_READ_SCOPE}` }),
     )
-    expect(item(read.out)).toMatchObject({ grants: ["sharing", "meetings"], access: { provider: "read" } })
+    expect(item(read.out)).toMatchObject({ grants: ["meetings"], access: { provider: "read" } })
     expect(new URL(opened[2] ?? "").searchParams.get("scope")).toBe(
-      `openid email ${CALENDAR_READ_SCOPE} ${ACLS_SCOPE} ${MEET_READ_SCOPE}`,
+      `openid email ${CALENDAR_READ_SCOPE} ${MEET_READ_SCOPE}`,
     )
+    const sharing = await gcal(
+      ["personal", "session", "start", "--client-file", file, "--access", "read", "--grant", "sharing", "--json"],
+      shared,
+    )
+    expect(failure(sharing.err)).toMatchObject({ code: "validation_error" })
+    expect(failure(sharing.err).message).toContain("--access read and --grant sharing")
+  })
+
+  it("status of a read-only sign-in names the profile's own session start line", async () => {
+    const { gcal } = harness()
+    const started = await gcal(
+      ["work", "session", "start", "--client-file", clientFile(), "--access", "read"],
+      google({ scope: READ_ONLY }),
+    )
+    expect(started.code).toBe(0)
+    const shown = await gcal(["work", "session", "status"])
+    expect(shown.err).toContain("sign-in is read-only — for write: gcal work session start\n")
+    expect(shown.err).not.toContain("<profile>")
   })
 
   it("--grant meetings asks for Meet, and an unticked grant names every grant to ask again", async () => {

@@ -21,9 +21,10 @@ const fixFor = (error: CliError, start: string): string | undefined => {
       const asked = (typeof grants === "string" ? grants : grant).split(",").filter(Boolean)
       const extras = asked.filter((one) => one !== "write" && one !== "read")
       // A profile that holds no write keeps it that way: the line adds what is missing, it does not widen the rest.
+      // Sharing is a write grant, which `--access read` refuses, so needing it means a read-write sign-in.
       const line = [
         start,
-        ...(asked.includes("write") ? [] : ["--access read"]),
+        ...(asked.includes("write") || asked.includes("sharing") ? [] : ["--access read"]),
         ...(extras.length ? [`--grant ${extras.join(",")}`] : []),
       ].join(" ")
       return `to fix: ${line}, with every box left ticked on Google's page; ${OWNER_RUNS}`

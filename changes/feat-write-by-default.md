@@ -9,8 +9,9 @@
 
 ### Changed — may break callers
 
-- **A sign-in again keeps every grant the profile holds.** Only `--access read` leaves write out; `sharing` and
-  `meetings` stay until `session end`.
+- **A sign-in again keeps every grant the profile holds.** Only `--access read` drops grants: it is a read-only
+  sign-in, so it leaves out write and `sharing` and keeps `meetings`. Otherwise `meetings` and `sharing` stay until
+  `session end`.
 - **A missing Google permission gives one line for the owner to run**, with the real profile and every grant the
   profile holds, such as `gcal personal session start --grant meetings`. The owner runs it (a terminal, or WireCat
   Desktop); an agent shows the line and does not run it. The skill says the same.
