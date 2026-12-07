@@ -3,7 +3,11 @@
 - **`session start --access read|write`.** `--access read` signs in to read only. Before the browser opens,
   `session start` prints what it asks for. `--grant write` stays accepted and changes nothing.
 - **`session status --check` and the sign-in answer show `access.provider`**: `read-write`, `read` or `unknown`.
-  `session status` on a read-only sign-in prints the line that makes it read-write.
+  `session status` on a read-only sign-in prints the line that makes it read-write. `access.wirecat` says whether
+  WireCat writes are on.
+- **Write switches (cli-core 3.17.0).** `gcal config set writes off` stops gcal's writes, `gcal config set
+  writes.all off` stops every WireCat tool's. Turning one on works only at a terminal or from WireCat Desktop. A
+  sign-in still runs with them off.
 
 ### Changed — may break callers
 

@@ -10,6 +10,7 @@ import {
   outputFor,
   profilesHere,
   rememberAccount,
+  writesState,
 } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { configuration } from "../config.js"
@@ -206,7 +207,14 @@ const gcalSession = (): Command =>
           })
         return {
           id: account,
-          account: { account, grants: grantsOf(scopes), access: { provider: providerAccess(scopes) } },
+          account: {
+            account,
+            grants: grantsOf(scopes),
+            access: {
+              provider: providerAccess(scopes),
+              wirecat: writesState(IDENTITY, common.env).on ? "on" : "off",
+            },
+          },
         }
       })
     },

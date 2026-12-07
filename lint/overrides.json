@@ -5,12 +5,5 @@
     "reason": "A link to Google's Calendar API error guide that a refusal shows the reader (src/api-contract.ts); gcal never sends a request there. hostFetch would refuse one.",
     "owner": "@WireCatLabs",
     "review_after": "2027-05-08"
-  },
-  {
-    "rule": "option-role",
-    "target": "session start --access",
-    "reason": "Chooses read or write for a Google sign-in; drive and WireCat Desktop use the same flag. The vocabulary has no role for a sign-in's access level yet. Add --access to the cli-base flag list next to --grant.",
-    "owner": "@WireCatLabs",
-    "review_after": "2027-02-26"
   }
 ]

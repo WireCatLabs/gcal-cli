@@ -133,6 +133,18 @@ const filesUnder = (dir: string): string[] =>
   })
 
 describe("session start", () => {
+  it("signs in with either write switch off, and says WireCat writes are off", async () => {
+    for (const setup of [{ writes_off: ["gcal"] }, { permissions: "readonly" }]) {
+      const { gcal, env } = harness()
+      const shared = mkdtempSync(join(tmpdir(), "gcal-shared-"))
+      writeFileSync(join(shared, "config.json"), JSON.stringify({ setup }))
+      env.WIRECAT_CONFIG_DIR = shared
+      const started = await gcal(["personal", "session", "start", "--client-file", clientFile(), "--json"])
+      expect(started.code, started.err).toBe(0)
+      expect(item(started.out)).toMatchObject({ access: { provider: "read-write", wirecat: "off" } })
+    }
+  })
+
   it("signs in to read calendars and change events, remembers the account and registers the provider", async () => {
     const { gcal, env, opened, commands } = harness()
     const fake = google()
@@ -145,7 +157,7 @@ describe("session start", () => {
       account: "owner@example.com",
       scopes: GRANTED.split(" "),
       grants: ["write"],
-      access: { provider: "read-write" },
+      access: { provider: "read-write", wirecat: "on" },
     })
     expect(started.out.trim().split("\n")).toHaveLength(1)
     expect(started.err).toContain(
