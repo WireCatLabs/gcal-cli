@@ -129,8 +129,9 @@ describe("gcal schedule", () => {
     const [task] = windows.ran
     expect(task?.argv[0]).toBe("powershell.exe")
     expect(task?.argv.at(-1)).toContain("Register-ScheduledTask")
-    expect(task?.env).toMatchObject({ WIRECAT_EXE: "C:\\node.exe", WIRECAT_NAME: "reminders", WIRECAT_MINUTES: "5" })
-    expect(task?.env.WIRECAT_ARGS).toContain('"schedule" "exec"')
+    expect(task?.env).toMatchObject({ WIRECAT_NAME: "reminders", WIRECAT_MINUTES: "5" })
+    // cli-core 3.16.5 starts node through a hidden launcher, so node moved from the program into its arguments.
+    expect(`${task?.env.WIRECAT_EXE} ${task?.env.WIRECAT_ARGS}`).toMatch(/C:\\node\.exe"? .*"schedule" "exec"/)
   })
 
   it("lists the schedule, then removes its timer and file", async () => {
