@@ -228,7 +228,7 @@ describe("session start", () => {
       verified: true,
     })
     const shown = await gcal(["personal", "session", "status"])
-    expect(shown.err).toContain("sign-in is read-only — for write: gcal personal session start")
+    expect(shown.err).toContain("does not run it; for write: gcal personal session start")
   })
 
   it("--grant write stays accepted as the default, and status shows the write scope", async () => {
@@ -314,7 +314,8 @@ describe("session start", () => {
     )
     expect(started.code).toBe(0)
     const shown = await gcal(["work", "session", "status"])
-    expect(shown.err).toContain("sign-in is read-only — for write: gcal work session start\n")
+    expect(shown.err).toContain("sign-in is read-only; the owner runs the fix")
+    expect(shown.err).toContain("for write: gcal work session start\n")
     expect(shown.err).not.toContain("<profile>")
   })
 
@@ -353,15 +354,15 @@ describe("session start", () => {
     )
     expect(failure(noSpaces.err)).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
     expect(failure(noSpaces.err).message).toContain(
-      "to fix: gcal third session start --grant meetings, with every box left ticked on Google's page; " +
-        "the owner runs it (a terminal, or WireCat Desktop); an agent shows this line and does not run it",
+      "leave every box ticked on Google's page; the owner runs the fix (a terminal, or WireCat Desktop); an agent " +
+        "shows this line and does not run it; to fix: gcal third session start --grant meetings",
     )
     const unticked = await gcal(
       ["third", "session", "start", "--client-file", clientFile(), "--grant", "meetings", "--json"],
       google({ email: "third@example.com" }),
     )
     expect(failure(unticked.err)).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
-    expect(failure(unticked.err).message).toContain("gcal third session start --grant meetings,")
+    expect(failure(unticked.err).message).toMatch(/to fix: gcal third session start --grant meetings$/)
   })
 
   it("refuses a sign-in where the account unticked write, and an unknown grant", async () => {
@@ -371,7 +372,7 @@ describe("session start", () => {
       google({ scope: READ_ONLY }),
     )
     expect(failure(unticked.err)).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
-    expect(failure(unticked.err).message).toContain("to fix: gcal personal session start, with every box left ticked")
+    expect(failure(unticked.err).message).toMatch(/to fix: gcal personal session start$/)
     expect(item((await gcal(["personal", "session", "status", "--json"])).out)).toMatchObject({ state: "missing" })
     const unknown = await gcal([
       "personal",

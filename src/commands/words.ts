@@ -4,7 +4,8 @@ import { IDENTITY } from "../identity.js"
 
 const LIST_METHODS = `run ${IDENTITY.command} api list`
 // A sign-in opens the owner's browser and a consent screen, so an agent that runs it only stalls.
-const OWNER_RUNS = "the owner runs it (a terminal, or WireCat Desktop); an agent shows this line and does not run it"
+export const OWNER_RUNS =
+  "the owner runs the fix (a terminal, or WireCat Desktop); an agent shows this line and does not run it"
 
 const fixFor = (error: CliError, start: string): string | undefined => {
   const { reason, grant, grants, next } = error.details
@@ -27,7 +28,8 @@ const fixFor = (error: CliError, start: string): string | undefined => {
         ...(asked.includes("write") || asked.includes("sharing") ? [] : ["--access read"]),
         ...(extras.length ? [`--grant ${extras.join(",")}`] : []),
       ].join(" ")
-      return `to fix: ${line}, with every box left ticked on Google's page; ${OWNER_RUNS}`
+      // The line goes last so a reader can take everything after "to fix: " as the command.
+      return `leave every box ticked on Google's page; ${OWNER_RUNS}; to fix: ${line}`
     }
     case "api.unknown-method":
       return LIST_METHODS

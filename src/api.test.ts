@@ -352,7 +352,7 @@ describe("writes", () => {
     expect(failure((await gcal(share)).err).code).toBe("confirmation_required")
     const shared = failure((await gcal([...share, "--yes"])).err)
     expect(shared.reason).toBe("oauth.scope-missing")
-    expect(shared.message).toContain("gcal personal session start --grant sharing,")
+    expect(shared.message).toMatch(/to fix: gcal personal session start --grant sharing$/)
     const give = [
       ...["personal", "api", "calendar-calendars-transfer-ownership", "--calendar-id", "team@example.com"],
       "--use-admin-access",
@@ -479,7 +479,8 @@ describe("writes", () => {
     )
     expect(failure(deleted.err)).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
     expect(failure(deleted.err).message).toContain(
-      "to fix: gcal personal session start, with every box left ticked on Google's page; the owner runs it",
+      "leave every box ticked on Google's page; the owner runs the fix (a terminal, or WireCat Desktop); an agent " +
+        "shows this line and does not run it; to fix: gcal personal session start",
     )
     const called = await gcal(
       [

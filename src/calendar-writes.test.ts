@@ -451,7 +451,7 @@ describe("event writes over Google", () => {
     await gcal("personal", "sync")
     const refused = await gcal(...create, ...at, "--yes")
     expect(refused.error).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
-    expect(refused.error.message).toContain("gcal personal session start, with every box left ticked")
+    expect(refused.error.message).toMatch(/does not run it; to fix: gcal personal session start$/)
     expect(posts(google)).toEqual([])
   })
 

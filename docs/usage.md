@@ -91,7 +91,7 @@ gcal session list                       # every profile here, and whether each h
 `state`: `saved` or `missing`. With `--check`, it asks Google and adds the account's email address and `grants`, the
 permissions in `--grant`'s words, and `access.provider`: `read-write`, `read` or `unknown`; `verified: true` means
 Google accepted the sign-in just now. A read-only sign-in also gets the line that makes it read-write:
-`sign-in is read-only — for write: gcal personal session start`. `session end` removes
+`for write: gcal personal session start`, which the owner runs, not an agent. `session end` removes
 the sign-in from where it is kept; it keeps which account the profile is, and your stored calendar data. In a run with
 moved folders it removes only that run's own sign-in: the answer then says `ended: false` and `why`, because the run
 still reads your usual sign-in, and `session status` still shows it. `session list` takes no profile and picks none:

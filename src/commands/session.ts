@@ -39,7 +39,7 @@ import {
 import { IDENTITY } from "../identity.js"
 import { savedAccount } from "../session.js"
 import { openGcalStore, PROVIDER } from "../store.js"
-import { inWords, signInWords, worded } from "./words.js"
+import { inWords, OWNER_RUNS, signInWords, worded } from "./words.js"
 
 /** What a test hands `run()` in place of Google and the system browser. */
 export interface GcalEnvironment extends BaseEnvironment {
@@ -152,7 +152,7 @@ const signingIn = (command: Command) => command.name() === "start"
 const sayIfReadOnly = (command: Command) => {
   if (providerAccess(heldScopes(command)) === "read")
     outputFor(command).streams.diagnostic(
-      `sign-in is read-only — for write: ${signInWords(contextOf(command).common.profile)}\n`,
+      `sign-in is read-only; ${OWNER_RUNS}; for write: ${signInWords(contextOf(command).common.profile)}\n`,
     )
 }
 
