@@ -343,7 +343,9 @@ describe("meetings over Google Meet", () => {
     const { ok, env, meetAccount } = harness({ meet: { conferences } })
     await ok("personal", "meetings", "sync", "--since-time", "2026-11-01T00:00:00Z")
     expect((await ok("personal", "meetings", "sync")).item.hint).toBeUndefined()
-    const held = new Date(Date.now() - 26 * 86_400_000).toISOString()
+    // Before the call whose transcript is pending, and over 25 days ago from 2026-12-05 on: a cursor counted back
+    // from today passed the fixture's November calls, so nothing held it.
+    const held = "2026-11-09T09:00:00.000Z"
     const store = await openGcalStore(env)
     try {
       await store.meetings.setCursor((await meetAccount()).id, held, Date.now())
