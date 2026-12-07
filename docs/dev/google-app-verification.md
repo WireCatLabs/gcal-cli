@@ -41,7 +41,7 @@ that list; Google gives "reading events stored in Google Calendar" as an example
 | Scope | When gcal asks for it |
 | --- | --- |
 | `https://www.googleapis.com/auth/calendar.readonly` | Every sign-in: sync, search, free/busy, calendar list |
-| `https://www.googleapis.com/auth/calendar.events` | `session start --grant write`: create, change, delete events, answer invitations |
+| `https://www.googleapis.com/auth/calendar.events` | Every sign-in unless `--access read`: create, change, delete events, answer invitations |
 | `https://www.googleapis.com/auth/calendar.acls` | `session start --grant sharing`: see and change who can see a calendar |
 | `https://www.googleapis.com/auth/meetings.space.readonly` | `session start --grant meetings`: read the Google Meet calls, who joined, the transcript and its Drive files |
 
@@ -65,8 +65,9 @@ For each scope, a justification. Text to adapt:
 > gcal is a command-line tool that runs on the user's own computer. It keeps a local, searchable copy of the user's
 > calendars and answers questions about free and busy time. `calendar.readonly` reads the calendar list and events
 > for sync, search and free/busy; the narrower `calendar.events.readonly` cannot list calendars.
-> `calendar.events` is asked for only when the user runs `session start --grant write`, to create, change and delete
-> events and to answer invitations. `calendar.acls` is asked for only with `--grant sharing`, to see and change who can
+> `calendar.events` lets the user create, change and delete events and answer invitations. The terminal prints
+> what each sign-in asks for before the browser opens, and the user chooses read-only with `--access read` (in WireCat
+> Desktop, by turning off "Allow changes"). `calendar.acls` is asked for only with `--grant sharing`, to see and change who can
 > see a calendar the user owns. `meetings.space.readonly` is asked for only with `--grant meetings`, to keep the
 > user's Google Meet calls beside their calendar events: when each call took place, who joined, its transcript and the
 > Drive ids of the files Meet made. No data goes to a WireCat server.
@@ -75,7 +76,7 @@ A demonstration video, unlisted on YouTube, in English. Google asks that it show
 grant, the app's name and branding, and the full consent screen with the exact scopes; the language selector on the
 consent screen set to English. Record:
 
-1. `gcal personal session start --grant write,sharing` in a terminal, and the browser that opens.
+1. `gcal personal session start --grant sharing` in a terminal, and the browser that opens.
 2. The full consent screen, with the three Calendar permissions listed.
 3. `gcal personal sync`, then `gcal personal search events <a word>`: each scope in use.
 4. `gcal personal events create ...` and the new event in Google Calendar, for `calendar.events`.

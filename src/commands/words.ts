@@ -3,6 +3,8 @@ import type { GoogleApi } from "../google-api.js"
 import { IDENTITY } from "../identity.js"
 
 const LIST_METHODS = `run ${IDENTITY.command} api list`
+// A sign-in opens the owner's browser and a consent screen, so an agent that runs it only stalls.
+const OWNER_RUNS = "the owner runs it (a terminal, or WireCat Desktop); an agent shows this line and does not run it"
 
 const fixFor = (error: CliError, start: string): string | undefined => {
   const { reason, grant, grants, next } = error.details
@@ -14,11 +16,18 @@ const fixFor = (error: CliError, start: string): string | undefined => {
     // At sign-in the same reason means "use a new profile": signing in again there is what was just refused.
     case "profile.wrong-account":
       return next === "sign-in" ? `run ${start}` : undefined
-    case "oauth.scope-missing":
-      if (grant === "read") return `run ${start} again and allow it on the consent screen`
-      return typeof grant === "string"
-        ? `run ${start} --grant ${typeof grants === "string" ? grants : grant} again and leave it ticked on the consent screen`
-        : undefined
+    case "oauth.scope-missing": {
+      if (typeof grant !== "string") return undefined
+      const asked = (typeof grants === "string" ? grants : grant).split(",").filter(Boolean)
+      const extras = asked.filter((one) => one !== "write" && one !== "read")
+      // A profile that holds no write keeps it that way: the line adds what is missing, it does not widen the rest.
+      const line = [
+        start,
+        ...(asked.includes("write") ? [] : ["--access read"]),
+        ...(extras.length ? [`--grant ${extras.join(",")}`] : []),
+      ].join(" ")
+      return `to fix: ${line}, with every box left ticked on Google's page; ${OWNER_RUNS}`
+    }
     case "api.unknown-method":
       return LIST_METHODS
     default:

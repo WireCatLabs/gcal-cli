@@ -123,7 +123,7 @@ To add them, choose **Add or remove scopes**, paste the scopes into **Manually a
 | --- | --- |
 | `openid`, `email` | Always: `gcal` learns which account signed in. |
 | `https://www.googleapis.com/auth/calendar.readonly` | Always: read your calendars and events. |
-| `https://www.googleapis.com/auth/calendar.events` | With `--grant write`: create, change and delete events, and answer invitations. |
+| `https://www.googleapis.com/auth/calendar.events` | By default, not with `--access read`: create, change and delete events, and answer invitations. |
 | `https://www.googleapis.com/auth/calendar.acls` | With `--grant sharing`: see and change who can see a calendar. |
 | `https://www.googleapis.com/auth/meetings.space.readonly` | With `--grant meetings`: read your Google Meet calls, who joined, the transcript and its Drive files. |
 
@@ -158,10 +158,11 @@ Pick a profile name for this Google account, such as `personal`, and sign in:
 gcal personal session start --client-file ~/client_secret.json
 ```
 
-This gives `gcal` read access. To let it create, change and delete events too, ask for it at sign-in:
+This lets `gcal` read your calendars and create, change and delete events. Before the browser opens, it prints what
+it asks Google for. To sign in to read only, add `--access read`:
 
 ```sh
-gcal personal session start --client-file ~/client_secret.json --grant write
+gcal personal session start --client-file ~/client_secret.json --access read
 ```
 
 Instead of the file, you can set `GCAL_GOOGLE_CLIENT_ID` and `GCAL_GOOGLE_CLIENT_SECRET` to the `client_id` and
@@ -183,9 +184,9 @@ do not read the file again, so you can move it somewhere safe. Only a new `sessi
 
 1. Choose the Google account you will use with this profile.
 2. Google may say it has not verified the app. It is your own app, so use the link on that page that goes on to it.
-3. Google lists what `gcal` asks for, each with a checkbox. Leave **Calendar** ticked. With `--grant write`, also
-   leave the events access ticked. If you untick one, `gcal` refuses the sign-in and tells you to run
-   `session start` again.
+3. Google lists what `gcal` asks for, each with a checkbox. Leave **Calendar** and the events access ticked (with
+   `--access read`, Google asks for Calendar only). If you untick one, `gcal` refuses the sign-in and gives the
+   `session start` line to run again.
 4. Choose **Continue**. The browser says "Sign-in received; you can close this tab", and `gcal` prints the
    signed-in account.
 

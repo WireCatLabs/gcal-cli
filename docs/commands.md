@@ -73,7 +73,8 @@ gcal session start [options]
 | `--answer-stdin` | with --json and no terminal: print each question as a `needs` line on stderr and read its answer, one line, from stdin. |
 | `--client-file <file>` | your own Desktop app OAuth client JSON; without it, WireCat's app. |
 | `--client-id <id>` | your own Desktop app OAuth client ID, used instead of WireCat's; its secret comes from GCAL_GOOGLE_CLIENT_SECRET. |
-| `--grant <scopes>` | also ask for these, comma-separated: write (create, change and delete events, answer invitations), sharing (see and change who can see a calendar), meetings (read Google Meet calls, who joined, their transcripts and Drive files); write,meetings also makes Google Meet spaces and changes the ones gcal made. |
+| `--access <level>` | write (the default): read calendars, and create, change and delete events and answer invitations; read: read only. One of: `read`, `write`. Default: `write`. |
+| `--grant <scopes>` | also ask for these, comma-separated: sharing (see and change who can see a calendar), meetings (read Google Meet calls, who joined, their transcripts and Drive files; with write access also make Google Meet spaces and change the ones gcal made); write is the default and stays accepted. Grants the profile holds are kept. |
 
 **Example:** `gcal personal session start`, `gcal personal session start --no-browser`, `gcal personal session start --json --answer-stdin`
 

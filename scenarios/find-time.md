@@ -10,7 +10,7 @@ steps:
     why: This adds the event. With `--no-notify` Google mails nobody.
 look:
   - Free stretches fall inside `--hours`, Monday to Friday, in your time zone. The default is 09:00-17:00.
-  - "`events create` needs a sign-in with `--grant write`."
+  - "`events create` needs a sign-in that may write, the default; one made with `--access read` refuses it."
 ---
 
 Busy times come from Google's free/busy answer, which says when, never what.

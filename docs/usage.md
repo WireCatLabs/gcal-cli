@@ -43,31 +43,34 @@ command without one stops with exit code 2 and lists the profiles on this comput
 gcal personal session start --client-file ~/client_secret.json
 ```
 
-To change events, sign in again with `--grant write`. Google then also grants `calendar.events`: events only, never
-sharing or whole calendars. To see and change who can see a calendar, add `--grant sharing`: Google then also grants
-`calendar.acls`. If you untick one on the consent screen, the sign-in is refused and the old one stays.
+By default the sign-in lets `gcal` read your calendars and change events: Google grants `calendar.readonly` and
+`calendar.events`, events only, never sharing or whole calendars. Before the browser opens, `session start` prints
+what it asks for. To sign in to read only, add `--access read`. To see and change who can see a calendar, add
+`--grant sharing`: Google then also grants `calendar.acls`. If you untick one on the consent screen, the sign-in is
+refused and the old one stays.
 
 ```sh
-gcal personal session start --grant write
-gcal personal session start --grant write,sharing
+gcal personal session start --access read
+gcal personal session start --grant sharing
 gcal personal session start --grant meetings
 ```
 
 To read your Google Meet calls, add `--grant meetings`: see [Google Meet](#google-meet). Each grant adds one Google
-permission, and the default sign-in asks for read access to Calendar only:
+permission:
 
-| `--grant` | Google permission | What it allows |
+| Option | Google permission | What it allows |
 | --- | --- | --- |
-| none | `calendar.readonly` | read your calendars and their events |
-| `write` | `calendar.events` | create, change and delete events, answer invitations, and add a Meet link to an event |
-| `sharing` | `calendar.acls` | see and change who can see a calendar |
-| `meetings` | `meetings.space.readonly` | read the Google Meet calls you can see, who joined, the transcript and its Drive files |
-| `write,meetings` | also `meetings.space.created` | make Google Meet rooms and change the ones `gcal` made |
+| always | `calendar.readonly` | read your calendars and their events |
+| default, left out by `--access read` | `calendar.events` | create, change and delete events, answer invitations, and add a Meet link to an event |
+| `--grant sharing` | `calendar.acls` | see and change who can see a calendar |
+| `--grant meetings` | `meetings.space.readonly` | read the Google Meet calls you can see, who joined, the transcript and its Drive files |
+| `--grant meetings` without `--access read` | also `meetings.space.created` | make Google Meet rooms and change the ones `gcal` made |
 
 Google's lists: [Calendar scopes](https://developers.google.com/workspace/calendar/api/auth) and
-[Meet scopes](https://developers.google.com/workspace/meet/api/guides/authenticate-authorize). `gcal` asks for Meet write
-access only with both `write` and `meetings`. A new sign-in replaces the permissions a profile held, so ask for all of them at once:
-`--grant write,meetings`.
+[Meet scopes](https://developers.google.com/workspace/meet/api/guides/authenticate-authorize). `--grant write` stays
+accepted and changes nothing: write is the default. A new sign-in replaces the permissions a profile held, so
+`session start` asks again for every grant the profile holds now; only `--access read` leaves write out. To drop
+`sharing` or `meetings`, run `session end` first.
 
 Without `--client-file` or `--client-id`, `gcal` signs in through your own app when `GCAL_GOOGLE_CLIENT_ID` or the
 `google_client_id` setting names one, and through WireCat's Google app otherwise: see [connect your Google account](installation.md#connect-your-google-account). Add `--no-browser` to get the sign-in address on
@@ -85,7 +88,9 @@ gcal session list                       # every profile here, and whether each h
 
 `session status` gives the permissions Google granted (`scopes`), when the access token runs out (`expires_at`) and
 `state`: `saved` or `missing`. With `--check`, it asks Google and adds the account's email address and `grants`, the
-permissions in `--grant`'s words; `verified: true` means Google accepted the sign-in just now. `session end` removes
+permissions in `--grant`'s words, and `access.provider`: `read-write`, `read` or `unknown`; `verified: true` means
+Google accepted the sign-in just now. A read-only sign-in also gets the line that makes it read-write:
+`sign-in is read-only — for write: gcal personal session start`. `session end` removes
 the sign-in from where it is kept; it keeps which account the profile is, and your stored calendar data. In a run with
 moved folders it removes only that run's own sign-in: the answer then says `ended: false` and `why`, because the run
 still reads your usual sign-in, and `session status` still shows it. `session list` takes no profile and picks none:
@@ -362,7 +367,7 @@ To give a new event a Meet link, see [change events](#change-events): `events cr
 
 ### Make a Meet room
 
-After `session start --grant write,meetings`, `meetings create` makes a Google Meet room that starts now, and
+After `session start --grant meetings` without `--access read`, `meetings create` makes a Google Meet room that starts now, and
 `meetings update` changes a room `gcal` made. A room has no title or time: the calendar event carries those.
 
 ```sh
@@ -642,10 +647,12 @@ dial sequence after the number. An event's description and location lose each li
 password or a PIN, and every link loses its query string. `api show` says so for each method that returns events.
 An answer with events lists, under `untrusted`, the fields whoever sent the invitation wrote.
 
-A profile signed in without `--grant write` reads only:
+A profile signed in with `--access read`, or before gcal asked for write by default, reads only:
 
-- A method that changes events fails with `permission_error` and names `session start --grant write`.
-- `--grant write` covers events only. Sharing (`calendar.acl.*`) needs `--grant sharing`; `acl.get` alone works with
+- A method that changes events fails with `permission_error`, reason `oauth.scope-missing`, and gives the one line to
+  run, such as `gcal personal session start`. The owner runs it (a terminal, or WireCat Desktop); an agent shows the
+  line and does not run it.
+- Write access covers events only. Sharing (`calendar.acl.*`) needs `--grant sharing`; `acl.get` alone works with
   read access. The methods that change calendars, the calendar list or settings, `calendars.transferOwnership`
   included, need a permission `gcal` does not ask for.
 - `calendars.transferOwnership` also needs a Google Workspace administrator with the Manage Calendars privilege and
@@ -660,7 +667,7 @@ A profile signed in without `--grant write` reads only:
 
 ## Change events
 
-After `session start --grant write`, `events create | update | delete | move | respond | import` change Google Calendar
+With a sign-in that may write (the default, not `--access read`), `events create | update | delete | move | respond | import` change Google Calendar
 and the store together. A calendar is named by its id from `calendars list`, such as `3` below, or by its name.
 
 ```sh
@@ -709,7 +716,7 @@ gcal personal events delete event:42 --following --no-notify
   Google and sends it whole, with your change, and only if it is still the version the last sync saw. A repeating
   event whose rule ends on a date or a time of the old kind needs its rule again with `--repeat`.
 - `--conference google-meet` on `events create` and `events update` asks Google Calendar for a new Google Meet link
-  for the event. It needs `--grant write` only, no Meet permission. The event's `join_url` is the new link. An event
+  for the event. It needs write access only, no Meet permission. The event's `join_url` is the new link. An event
   that has a link already is refused (`event.conference-exists`), so its attendees keep theirs. It takes no `--text`.
 - `respond` changes only your own answer; the rest of the guest list stays as Google has it.
 - `create --text` hands one line to Google's

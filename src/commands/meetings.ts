@@ -303,7 +303,7 @@ export const meetingsMount = () => {
       if (!email)
         throw new CliError(
           "authentication_error",
-          `profile ${profile} has no Google account yet; run ${signInWords(profile)} --grant ${spaceWrite ? "write,meetings" : "meetings"}`,
+          `profile ${profile} has no Google account yet; run ${signInWords(profile)} --grant meetings`,
           { reason: "session.missing" },
         )
       const effects = metaOf(at).effects
