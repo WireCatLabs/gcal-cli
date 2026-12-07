@@ -191,7 +191,7 @@ const gcalSession = (): Command =>
     verify: (command, accessToken, events, scopes) => {
       const { common } = contextOf(command)
       return worded(common.profile, async () => {
-        if (signingIn(command)) refuseMissingScopes(scopes, grantsAsked(command))
+        refuseMissingScopes(scopes, signingIn(command) ? grantsAsked(command) : [])
         const account = await accountEmail(accessToken, common.fetch ?? googleFetch, common.signal, events)
         const saved = savedAccount(common.env, common.profile)
         if (!signingIn(command) && saved && saved !== account)
