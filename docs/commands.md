@@ -2074,7 +2074,7 @@ gcal models download <model> [options]
 
 **Next usually:** `gcal models set <model>`
 
-**Example:** `gcal models download embeddinggemma`
+**Example:** `gcal models download embeddinggemma-gpu`
 
 ### `gcal models set`
 
