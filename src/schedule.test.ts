@@ -189,6 +189,25 @@ describe("gcal schedule", () => {
       expect(JSON.parse(readFileSync(join(file, "..", "last.json"), "utf8")).exitCode).toBe(0)
     },
   )
+
+  it.skipIf(process.platform === "win32")(
+    "a schedule saved before the WCGCAL_ rename, with GCAL_ names, still runs under the new names",
+    async () => {
+      const root = mkdtempSync(join(tmpdir(), "entry-"))
+      const seen = join(root, "seen.json")
+      const script = join(root, "fake-gcal.js")
+      writeFileSync(
+        script,
+        `require("fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ old: process.env.GCAL_PROFILE ?? null, profile: process.env.WCGCAL_PROFILE }))\n`,
+      )
+      const { gcal, file } = harness("linux", [process.execPath, script])
+      await gcal("personal", "schedule", "command", "reminders", "--every", "5m", "--", ...REMIND)
+      writeFileSync(file, readFileSync(file, "utf8").replaceAll('"WCGCAL_', '"GCAL_'))
+      const exec = await gcal("schedule", "exec", file)
+      expect(exec.code, exec.err).toBe(0)
+      expect(JSON.parse(readFileSync(seen, "utf8"))).toEqual({ old: null, profile: "personal" })
+    },
+  )
 })
 
 describe("remindNotices", () => {
