@@ -52,12 +52,12 @@ try {
     ...process.env,
     NODE_OPTIONS: "",
     HOME: temp,
-    GCAL_CONFIG_DIR: join(temp, "config"),
-    GCAL_STATE_DIR: join(temp, "state"),
-    GCAL_CACHE_DIR: join(temp, "cache"),
+    WCGCAL_CONFIG_DIR: join(temp, "config"),
+    WCGCAL_STATE_DIR: join(temp, "state"),
+    WCGCAL_CACHE_DIR: join(temp, "cache"),
     WIRECAT_STATE_DIR: join(temp, "wirecat"),
     MESSAGING_STORE: join(temp, "never-owner.db"),
-    GCAL_NO_UPDATE_CHECK: "1",
+    WCGCAL_NO_UPDATE_CHECK: "1",
     // The keyring is reached over D-Bus, not HOME; an unset address falls back to $XDG_RUNTIME_DIR/bus.
     DBUS_SESSION_BUS_ADDRESS: "disabled:",
   }

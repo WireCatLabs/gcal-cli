@@ -1885,7 +1885,7 @@
     "storeReset": null,
     "storage": {
       "app": "gcal-cli",
-      "env": "GCAL"
+      "env": "WCGCAL"
     },
     "settings": null,
     "accountRemove": {

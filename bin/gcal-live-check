@@ -6,7 +6,7 @@ set -euo pipefail
 steps=(
   "session: session status --check"
   "calendars: calendars list (counts)"
-  "sync: sync, again until every calendar is complete (at most \$GCAL_LIVE_SYNC_RUNS runs, 40 by default)"
+  "sync: sync, again until every calendar is complete (at most \$WCGCAL_LIVE_SYNC_RUNS runs, 40 by default)"
   "sync-again: sync, and every calendar's round is changes, not full"
   "embed: sync --embed, skipped when no meaning model is downloaded"
   "search: --offline search events <word> (counts)"
@@ -90,7 +90,7 @@ echo "calendars: $(summary '`${a.items.length} listed, ${a.items.filter((c) => c
 rounds='`${a.item.synced.length} calendars, rounds ${[...new Set(a.item.synced.map((c) => c.round))].join("+") || "none"}, ` +
   `${a.item.synced.reduce((n, c) => n + c.saved, 0)} saved, ${a.item.synced.reduce((n, c) => n + c.occurrences, 0)} slots`'
 # A first sync stops at its budget well before the 30 s deadline; each rerun goes on from where the last one stopped.
-max_runs=${GCAL_LIVE_SYNC_RUNS:-40}
+max_runs=${WCGCAL_LIVE_SYNC_RUNS:-40}
 progress='`${a.item.state}, ${a.item.progress.requests} requests, stopped by ${a.item.stopped ?? "nothing"}, ` +
   `${a.item.synced.filter((c) => c.state === "complete").length} of ${a.item.synced.length} calendars complete`'
 for ((n = 1; ; n++)); do

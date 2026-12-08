@@ -75,14 +75,16 @@ const mcpCommand = () => {
   })
 }
 
-/** `--read-only` is `GCAL_READ_ONLY=1` for this run, as in drive. */
+/** `--read-only` is `WCGCAL_READ_ONLY=1` for this run, as in drive. */
 const readOnlyFlag = (program: Command) =>
-  program.option("--read-only", "refuse every change, as GCAL_READ_ONLY=1 does").hook("preAction", (_root, action) => {
-    if (!action.optsWithGlobals<{ readOnly?: boolean }>().readOnly) return
-    // Every check, cli-core's and gcal's, and each tool run of `mcp serve` reads the lock from the run's environment.
-    const env = environmentOf(program).env ?? process.env
-    env[`${IDENTITY.envPrefix}_READ_ONLY`] = "1"
-  })
+  program
+    .option("--read-only", "refuse every change, as WCGCAL_READ_ONLY=1 does")
+    .hook("preAction", (_root, action) => {
+      if (!action.optsWithGlobals<{ readOnly?: boolean }>().readOnly) return
+      // Every check, cli-core's and gcal's, and each tool run of `mcp serve` reads the lock from the run's environment.
+      const env = environmentOf(program).env ?? process.env
+      env[`${IDENTITY.envPrefix}_READ_ONLY`] = "1"
+    })
 
 /** cli-core's session command reads the config folder's sign-in file only, so an older gcal's file moves first. */
 const moveSignInFile = (program: Command) =>

@@ -69,8 +69,8 @@ const harness = (
   const keyring = memoryKeyring()
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    GCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
-    GCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
+    WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
+    WCGCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
     ...extra,
   }
   sessionStorage(env, "personal", keyring).write({
@@ -493,15 +493,15 @@ describe("writes", () => {
     expect(toCalendar(fake.requests)).toEqual([])
   })
 
-  it("refuses a write under GCAL_READ_ONLY and still reads", async () => {
-    const { gcal } = harness(undefined, { GCAL_READ_ONLY: "1" })
+  it("refuses a write under WCGCAL_READ_ONLY and still reads", async () => {
+    const { gcal } = harness(undefined, { WCGCAL_READ_ONLY: "1" })
     const fake = google()
     const refused = await gcal(
       ["personal", "api", "calendar-events-delete", "--calendar-id", "primary", "--event-id", "evtfixture1", "--json"],
       fake,
     )
     expect(refused.code).toBe(5)
-    expect(failure(refused.err).message).toContain("read-only (GCAL_READ_ONLY)")
+    expect(failure(refused.err).message).toContain("read-only (WCGCAL_READ_ONLY)")
     expect((await gcal(["personal", "api", "calendar-colors-get", "--json"], fake)).code).toBe(0)
     const read = ["personal", "api", "call", "calendar.events.list", "--params", '{"calendarId":"primary"}', "--json"]
     expect((await gcal(read, fake)).code).toBe(0)
@@ -517,7 +517,7 @@ describe("writes", () => {
     const quickAdd = ["api", "call", "calendar.events.quickAdd", "--params", '{"calendarId":"primary","text":"Lunch"}']
     const refused = await gcal([...head, ...quickAdd, "--yes", "--json"], fake)
     expect(refused.code).toBe(5)
-    expect(failure(refused.err).message).toContain("read-only (GCAL_READ_ONLY)")
+    expect(failure(refused.err).message).toContain("read-only (WCGCAL_READ_ONLY)")
     expect((await gcal([...head, "api", "calendar-colors-get", "--json"], fake)).code).toBe(0)
     expect(toCalendar(fake.requests).map(({ url }) => url.pathname)).toEqual(["/calendar/v3/colors"])
   })
@@ -684,7 +684,7 @@ describe("conference secrets", () => {
 describe("over MCP", () => {
   const serve = async (options: { readOnly?: boolean; permission?: string } = {}) => {
     const { client } = await mcpClient(
-      options.readOnly ? { env: { ...process.env, GCAL_READ_ONLY: "1" } } : {},
+      options.readOnly ? { env: { ...process.env, WCGCAL_READ_ONLY: "1" } } : {},
       options.permission ? ["--permission", options.permission] : [],
     )
     const search = async (query: string) =>

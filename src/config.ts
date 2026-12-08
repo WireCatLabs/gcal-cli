@@ -86,7 +86,7 @@ export const permissions = commandPermissions({
 
 export const configuration: Configuration = settingsFor(IDENTITY, {
   permissions,
-  // Only the id: the secret comes from GCAL_GOOGLE_CLIENT_SECRET, as cli-core's oauthApp reads it.
+  // Only the id: the secret comes from WCGCAL_GOOGLE_CLIENT_SECRET, as cli-core's oauthApp reads it.
   profile: { google_client_id: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))) },
 })
 

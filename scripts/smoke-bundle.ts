@@ -11,7 +11,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 const COMMAND = "gcal"
-const PREFIX = "GCAL"
+const PREFIX = "WCGCAL"
 
 const runtime = "Bun" in globalThis ? "bun" : "node"
 const failures: string[] = []

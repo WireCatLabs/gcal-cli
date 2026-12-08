@@ -8,7 +8,7 @@ export const PACKAGE = "@wirecat/gcal-cli"
 export const IDENTITY: AppIdentity = {
   command: "gcal",
   appName: "gcal-cli",
-  envPrefix: "GCAL",
+  envPrefix: "WCGCAL",
   description:
     "Google Calendar and Google Meet for the terminal, scripts and AI agents: sync, search and change events, read calls",
   version: VERSION,

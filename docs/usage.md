@@ -32,7 +32,7 @@ A profile is a name you choose for one account. It is the first word of every co
 gcal personal config show
 ```
 
-`GCAL_PROFILE=personal` does the same for one shell session. No profile is ever assumed, not even the only one: a
+`WCGCAL_PROFILE=personal` does the same for one shell session. No profile is ever assumed, not even the only one: a
 command without one stops with exit code 2 and lists the profiles on this computer.
 
 ## Sign in to Google
@@ -73,7 +73,7 @@ accepted and changes nothing: write is the default. A new sign-in replaces the p
 out write and `sharing`, keeps `meetings` (a read) if held, and refuses `--grant write` or `--grant sharing`. To drop
 `meetings`, run `session end` first.
 
-Without `--client-file` or `--client-id`, `gcal` signs in through your own app when `GCAL_GOOGLE_CLIENT_ID` or the
+Without `--client-file` or `--client-id`, `gcal` signs in through your own app when `WCGCAL_GOOGLE_CLIENT_ID` or the
 `google_client_id` setting names one, and through WireCat's Google app otherwise: see [connect your Google account](installation.md#connect-your-google-account). Add `--no-browser` to get the sign-in address on
 stderr instead, and open it in any browser on this computer.
 
@@ -233,7 +233,7 @@ saved with `config set account_groups.<name>`. A meeting that two accounts hold 
 accounts it read in `meta.accounts`. When one of them has no synced calendar, or its sync has not finished, the answer
 says `meta.complete: false` with an issue for that account (`calendar.unsynced`, `calendar.sync-incomplete`): run
 `gcal <that profile> sync`. Every profile signed in on this computer is read, also one that has never synced. When
-`GCAL_PROFILE_LOCK` is set, `--source` may name only the locked profile's account.
+`WCGCAL_PROFILE_LOCK` is set, `--source` may name only the locked profile's account.
 
 `overlapping:true` keeps the meetings whose time overlaps another meeting, each with `overlaps`, the other meetings as
 `event:<id>`. With `--source` it compares meetings across the accounts, so a work meeting that clashes with a personal
@@ -287,7 +287,7 @@ named, as in `events list`: a provider (`telegram`), a profile (`gcal:work`), a 
 Meeting transcripts, such as the ones `zm` stores, are read only when `--source` names a meeting account, for
 example `--source gcal,zoom`. Without it the answer says `meetings` was not searched, in `meta.issues`, and
 `meta.complete` is `false`. Mail is not read: `wcat search mail` searches it, and `--only mail` says so. When
-`GCAL_PROFILE_LOCK` is set, `search all` reads only that profile's calendar and refuses `--source`. Each hit names,
+`WCGCAL_PROFILE_LOCK` is set, `search all` reads only that profile's calendar and refuses `--source`. Each hit names,
 under `untrusted`, the fields someone else wrote: a message's text and sender, an event's title.
 
 ## Prepare for a meeting
@@ -414,7 +414,7 @@ program once per event instead:
 
 - The event comes as one line of JSON on the program's standard input, in the same shape as an `events list` item,
   with `ref` (`event:<id>`) and `untrusted` added.
-- `GCAL_EVENT` (`event:<id>`) and `GCAL_PROFILE` are in its environment, so it can run `gcal` itself.
+- `WCGCAL_EVENT` (`event:<id>`) and `WCGCAL_PROFILE` are in its environment, so it can run `gcal` itself.
 - No shell runs it. The words after `--` are the program and its arguments, as you typed them. The event's title,
   place and description are never on its command line: other people write them, and in a shell they could run
   commands. Keep it that way in your program: pass them as data, and never paste them into a shell line.
@@ -430,7 +430,7 @@ program once per event instead:
 gcal personal config set permissions.events.remind.hook allow
 ```
 
-It is `deny` until then, and `GCAL_READ_ONLY` refuses it whatever the level. `--yes` does not answer it, and no MCP
+It is `deny` until then, and `WCGCAL_READ_ONLY` refuses it whatever the level. `--yes` does not answer it, and no MCP
 tool offers `events remind`: an agent that can type a `gcal` command could otherwise run any program on your computer.
 
 A desktop notification on Linux, with `jq` and `notify-send`:
@@ -452,7 +452,7 @@ A message to your own Telegram Saved Messages with `tg`, and the meeting's conte
 # /home/me/bin/meeting-to-telegram
 title=$(jq -r '.title // "(no title)"')
 tg personal messages send me "Soon: $title"
-gcal events prepare "$GCAL_EVENT" --json > "$HOME/briefs/next-meeting.json"
+gcal events prepare "$WCGCAL_EVENT" --json > "$HOME/briefs/next-meeting.json"
 ```
 
 ### Run it on a timer
@@ -488,7 +488,7 @@ one short request, since `sync` asks the server first. `gcal personal schedule r
 feed fails, `sync` answers with a `sync.partial` issue for it and the other calendars are still saved.
 
 Installing the timer does not allow your program. If `events.remind.hook` is not `allow` yet, the command says so and
-gives the `config set` line; until you run it, each run refuses to start the program. `GCAL_READ_ONLY` refuses
+gives the `config set` line; until you run it, each run refuses to start the program. `WCGCAL_READ_ONLY` refuses
 `schedule command` and `schedule remove`. Over MCP, as in every WireCat tool, an agent can list schedules and run one
 (`schedule.run`, `ask` by default); `mcp.authority` (`deny` by default) keeps it from installing, removing, pausing or
 resuming one.
@@ -586,7 +586,7 @@ gcal personal events export id:42                               # the text in th
 It exports at most 1000 events; narrow the query for more. Times are written in UTC. Each occurrence of a repeating
 event is written as an event of its own, and its repeat rule is not. A new file is readable only by you. Over MCP,
 `--output` is not offered: an agent gets the text in the answer, through `gcal_read`, so a read-only profile
-(`GCAL_READ_ONLY`) can export too. Writing a file is still a change: with `GCAL_READ_ONLY` set, `--output` is refused.
+(`WCGCAL_READ_ONLY`) can export too. Writing a file is still a change: with `WCGCAL_READ_ONLY` set, `--output` is refused.
 
 `events import` adds the events of an `.ics` file to a calendar through Google's
 [events.import](https://developers.google.com/workspace/calendar/api/v3/reference/events/import). Each event keeps its

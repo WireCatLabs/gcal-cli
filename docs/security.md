@@ -26,15 +26,15 @@ for. Emptying a calendar is never offered to an agent.
 
 `events remind -- <program>` runs a program of yours on this computer, once per meeting that starts soon. It is
 `deny` until you run `gcal personal config set permissions.events.remind.hook allow`; `--yes` does not lift it, and
-`GCAL_READ_ONLY` refuses it at any level. No MCP tool offers `events remind`. The program starts without a shell, and
+`WCGCAL_READ_ONLY` refuses it at any level. No MCP tool offers `events remind`. The program starts without a shell, and
 the event comes as JSON on its standard input: the title, place and description are written by whoever sent the
 invitation, so they never reach a command line where a shell could run them. Your program must treat them as data
-too. Its environment is that of the `gcal` run, plus `GCAL_EVENT` and `GCAL_PROFILE`.
+too. Its environment is that of the `gcal` run, plus `WCGCAL_EVENT` and `WCGCAL_PROFILE`.
 
 `schedule command` installs a timer (systemd, launchd or Task Scheduler) that runs `gcal` on its own, with no
 terminal. The timer runs `gcal schedule exec <file>`, and the schedule file in the state folder holds the words, the
 profile and your `PATH`, never a credential. Installing a timer does not lift `events.remind.hook`: each run checks it
-again. `GCAL_READ_ONLY` refuses `schedule command`, `remove`, `run` and `exec`. Over MCP, as in every WireCat tool,
+again. `WCGCAL_READ_ONLY` refuses `schedule command`, `remove`, `run` and `exec`. Over MCP, as in every WireCat tool,
 an agent can list schedules and run one under the keys `schedule.run` and `schedule.exec` (`ask` by default);
 `mcp.authority` (`deny` by default) keeps it from installing, removing, pausing or resuming one.
 
@@ -53,7 +53,7 @@ The Google sign-in is kept in the system keyring, under the service `gcal-cli`, 
 holds your OAuth client's ID and secret, so refreshing the sign-in does not need the client file again. Google says a
 Desktop app's client secret is not confidential, but `gcal` still never prints it. No command, error, log or run record
 shows a token or the client secret; the address of the sign-in page holds neither. `session end` removes the entry.
-A run with moved folders (`GCAL_CONFIG_DIR`, `GCAL_STATE_DIR` or another `HOME`) reads that entry but never changes
+A run with moved folders (`WCGCAL_CONFIG_DIR`, `WCGCAL_STATE_DIR` or another `HOME`) reads that entry but never changes
 it: its own sign-in goes to a separate entry, `gcal-cli:<config folder>`, and its `session end` removes only that one.
 
 When the keyring fails, or with `session start --credential-storage file`, the same entry goes to `credentials.json` in

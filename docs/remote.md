@@ -162,7 +162,7 @@ gcal personal mcp serve --http --public-url https://laptop.example-tailnet.ts.ne
 
 `api=readonly` refuses every change, events included; `api.calendar.acl=deny` keeps the app from sharing a calendar.
 An override only tightens: it never loosens the profile's level. To allow more, change the profile's permissions
-([settings](configuration.md#permissions)). `GCAL_READ_ONLY=1` in the server's environment, or
+([settings](configuration.md#permissions)). `WCGCAL_READ_ONLY=1` in the server's environment, or
 `mcp serve --read-only`, also refuses every change.
 
 ## Stop or revoke access
@@ -192,5 +192,5 @@ Those apps must log in again with a new code. This does not sign `gcal` out of G
   background. `gcal personal mcp server status` says where; `mcp server stop` stops one that `server start` started.
 - **"port 8765 is in use":** another program holds it; pass another `--port` and point the tunnel at it.
 - **"too many logged-in apps":** ten apps hold a login. Run `gcal personal mcp revoke`, then connect again.
-- **Reading works, writing fails:** check the profile's permissions, any `--permission` overrides, `GCAL_READ_ONLY`,
+- **Reading works, writing fails:** check the profile's permissions, any `--permission` overrides, `WCGCAL_READ_ONLY`,
   and the Google write grant (`gcal personal session status` lists `grants`).

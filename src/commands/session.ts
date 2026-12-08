@@ -92,7 +92,7 @@ const START_OPTIONS = [
   new Option("--client-file <file>", "your own Desktop app OAuth client JSON; without it, WireCat's app"),
   new Option(
     "--client-id <id>",
-    "your own Desktop app OAuth client ID, used instead of WireCat's; its secret comes from GCAL_GOOGLE_CLIENT_SECRET",
+    "your own Desktop app OAuth client ID, used instead of WireCat's; its secret comes from WCGCAL_GOOGLE_CLIENT_SECRET",
   ),
   new Option(
     "--access <level>",
@@ -187,7 +187,7 @@ const gcalSession = (): Command =>
       }
       if (steps && !client.clientSecret)
         outputFor(command).streams.diagnostic(
-          "your Google app has no secret here, and Google refuses a Desktop app without one: set GCAL_GOOGLE_CLIENT_SECRET\n",
+          "your Google app has no secret here, and Google refuses a Desktop app without one: set WCGCAL_GOOGLE_CLIENT_SECRET\n",
         )
       const grants = signingIn(command) ? grantsAsked(command) : []
       // Only `session start` passes the steps; a refresh or a revoke asks the owner nothing.

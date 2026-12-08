@@ -5,7 +5,7 @@
 Every command, option and exit code, generated from the program itself. For the same list as JSON, run
 `gcal commands --json`.
 
-**The first word is the profile**, a name you choose: `gcal personal config show`. `GCAL_PROFILE`
+**The first word is the profile**, a name you choose: `gcal personal config show`. `WCGCAL_PROFILE`
 does the same for a whole shell session. No profile is assumed: a command that uses an account stops without one and
 lists the profiles on this computer.
 
@@ -32,7 +32,7 @@ lists the profiles on this computer.
 | `--yes` | go ahead without the question an ask level puts before a write. |
 | `--record` | keep this run even where the config says record false; record_input false leaves the typed words out. |
 | `--no-record` | do not keep this run, even if it fails. |
-| `--read-only` | refuse every change, as GCAL_READ_ONLY=1 does. |
+| `--read-only` | refuse every change, as WCGCAL_READ_ONLY=1 does. |
 
 ## `gcal commands`
 
@@ -72,7 +72,7 @@ gcal session start [options]
 | `--credential-storage <storage>` | where the sign-in is kept: keyring, which falls back to a private file by itself, or file. Default: `keyring`. |
 | `--answer-stdin` | with --json and no terminal: print each question as a `needs` line on stderr and read its answer, one line, from stdin. |
 | `--client-file <file>` | your own Desktop app OAuth client JSON; without it, WireCat's app. |
-| `--client-id <id>` | your own Desktop app OAuth client ID, used instead of WireCat's; its secret comes from GCAL_GOOGLE_CLIENT_SECRET. |
+| `--client-id <id>` | your own Desktop app OAuth client ID, used instead of WireCat's; its secret comes from WCGCAL_GOOGLE_CLIENT_SECRET. |
 | `--access <level>` | write (the default): read calendars, and create, change and delete events and answer invitations; read: read only. One of: `read`, `write`. Default: `write`. |
 | `--grant <scopes>` | also ask for these, comma-separated: sharing (see and change who can see a calendar), meetings (read Google Meet calls, who joined, their transcripts and Drive files; with write access also make Google Meet spaces and change the ones gcal made); write is the default and stays accepted. Grants the profile holds are kept. |
 
@@ -2517,7 +2517,7 @@ gcal schedule command <name> <args> [options]
 
 ### `gcal schedule agent`
 
-start an agent (claude, codex, gemini, cursor, opencode, openclaw, hermes, grok, kimi) with a prompt on a timer; it runs with GCAL_READ_ONLY=1, so it reads and drafts and cannot send, and its own limits hold it to these CLIs' commands; an agent with no such limit is refused (`schedule agents list` says which) — its answer is kept and you are notified
+start an agent (claude, codex, gemini, cursor, opencode, openclaw, hermes, grok, kimi) with a prompt on a timer; it runs with WCGCAL_READ_ONLY=1, so it reads and drafts and cannot send, and its own limits hold it to these CLIs' commands; an agent with no such limit is refused (`schedule agents list` says which) — its answer is kept and you are notified
 
 **Changes something on this computer only.**
 

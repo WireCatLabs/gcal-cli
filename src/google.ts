@@ -134,12 +134,13 @@ export interface AppChoice {
   configClientId?: string | undefined
 }
 
-/** The Google app a sign-in uses (WC-SECR-25): a flag, GCAL_GOOGLE_CLIENT_ID, `google_client_id`, then WireCat's. */
+/** The Google app a sign-in uses (WC-SECR-25): a flag, WCGCAL_GOOGLE_CLIENT_ID, `google_client_id`, then WireCat's. */
 export const googleClient = (
   env: NodeJS.ProcessEnv,
   { file, clientId, configClientId }: AppChoice = {},
   platform = process.platform,
-): OAuthClient => googleApp({ env, prefix: "GCAL", clientFile: file, clientId, configClientId, platform }).client
+): OAuthClient =>
+  googleApp({ env, prefix: IDENTITY.envPrefix, clientFile: file, clientId, configClientId, platform }).client
 
 const UserInfo = v.object({ email: v.optional(v.string()), email_verified: v.optional(v.boolean()) })
 

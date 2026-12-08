@@ -75,7 +75,7 @@ const clientFile = (mode = 0o600) => {
 
 const homeOnly = () => {
   const home = mkdtempSync(join(tmpdir(), "home-"))
-  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GCAL_")))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("WCGCAL_")))
   const xdg = {
     XDG_CONFIG_HOME: join(home, ".config"),
     XDG_DATA_HOME: join(home, ".local/share"),
@@ -84,15 +84,15 @@ const homeOnly = () => {
   return { ...env, HOME: home, ...xdg }
 }
 
-// `paths: "default"` is the owner's layout: no GCAL_*_DIR, so the keyring service is plain `gcal-cli`.
+// `paths: "default"` is the owner's layout: no WCGCAL_*_DIR, so the keyring service is plain `gcal-cli`.
 const harness = (keyring: KeyringStore = memoryKeyring(), paths: "overridden" | "default" = "overridden") => {
   const env: NodeJS.ProcessEnv =
     paths === "default"
       ? homeOnly()
       : {
           ...process.env,
-          GCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
-          GCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
+          WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
+          WCGCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
         }
   const opened: string[] = []
   const commands: Command[] = []
@@ -493,7 +493,7 @@ describe("the account lookup", () => {
   it("drops the old client secret when signing in again with a client that has none", async () => {
     const { gcal, env, keyring } = harness()
     expect((await gcal(["personal", "session", "start", "--client-file", clientFile()])).code).toBe(0)
-    env.GCAL_GOOGLE_CLIENT_ID = "fixture-public-client"
+    env.WCGCAL_GOOGLE_CLIENT_ID = "fixture-public-client"
     expect((await gcal(["personal", "session", "start"])).code).toBe(0)
     const saved = sessionStorage(env, "personal", keyring).read()
     expect(saved?.client).toEqual({ clientId: "fixture-public-client", source: "env" })
@@ -666,7 +666,7 @@ describe("session list", () => {
 
   it("lists every profile with whether it holds a sign-in, without a profile and without picking one", async () => {
     const { gcal, env } = harness()
-    writeFileSync(join(env.GCAL_CONFIG_DIR ?? "", "config.json"), JSON.stringify({ profiles: { work: {} } }))
+    writeFileSync(join(env.WCGCAL_CONFIG_DIR ?? "", "config.json"), JSON.stringify({ profiles: { work: {} } }))
     expect(items((await gcal(["session", "list", "--json"])).out)).toEqual([
       { profile: "work", signed_in: false, state: "missing" },
     ])
@@ -694,8 +694,8 @@ describe("the Google client", () => {
 
   it("signs in with WireCat's app and no client file or environment, and doctor says so", async () => {
     const { gcal, env } = harness()
-    delete env.GCAL_GOOGLE_CLIENT_ID
-    delete env.GCAL_GOOGLE_CLIENT_SECRET
+    delete env.WCGCAL_GOOGLE_CLIENT_ID
+    delete env.WCGCAL_GOOGLE_CLIENT_SECRET
     const wirecat = googleClient({})
     const fake = google()
 
@@ -711,27 +711,27 @@ describe("the Google client", () => {
     })
   })
 
-  it("loses to the owner's client file and to GCAL_GOOGLE_CLIENT_ID", () => {
+  it("loses to the owner's client file and to WCGCAL_GOOGLE_CLIENT_ID", () => {
     expect(googleClient({}, { file: clientFile() }).clientId).toBe("fixture-client.apps")
-    expect(googleClient({ GCAL_GOOGLE_CLIENT_ID: "own" })).toEqual({ clientId: "own", source: "env" })
+    expect(googleClient({ WCGCAL_GOOGLE_CLIENT_ID: "own" })).toEqual({ clientId: "own", source: "env" })
   })
 
   it("reads the environment, and refuses a secret without an id", () => {
-    expect(googleClient({ GCAL_GOOGLE_CLIENT_ID: "id", GCAL_GOOGLE_CLIENT_SECRET: SECRET })).toEqual({
+    expect(googleClient({ WCGCAL_GOOGLE_CLIENT_ID: "id", WCGCAL_GOOGLE_CLIENT_SECRET: SECRET })).toEqual({
       clientId: "id",
       clientSecret: SECRET,
       source: "env",
     })
-    expect(() => googleClient({ GCAL_GOOGLE_CLIENT_SECRET: SECRET })).toThrow(
+    expect(() => googleClient({ WCGCAL_GOOGLE_CLIENT_SECRET: SECRET })).toThrow(
       expect.objectContaining({ details: { reason: "sign-in.secret-without-id" } }),
     )
   })
 
-  it("takes --client-id, then GCAL_GOOGLE_CLIENT_ID, then the profile's google_client_id, then the defaults'", async () => {
+  it("takes --client-id, then WCGCAL_GOOGLE_CLIENT_ID, then the profile's google_client_id, then the defaults'", async () => {
     const { gcal, env, opened } = harness()
-    for (const name of ["GCAL_GOOGLE_CLIENT_ID", "CLAUDECODE", "AI_AGENT", "CODEX_THREAD_ID", "CODEX_SANDBOX"])
+    for (const name of ["WCGCAL_GOOGLE_CLIENT_ID", "CLAUDECODE", "AI_AGENT", "CODEX_THREAD_ID", "CODEX_SANDBOX"])
       delete env[name]
-    env.GCAL_GOOGLE_CLIENT_SECRET = SECRET
+    env.WCGCAL_GOOGLE_CLIENT_SECRET = SECRET
     const fake = google()
     const signedInWith = async (argv: string[] = [], extra: NodeJS.ProcessEnv = {}) => {
       Object.assign(env, extra)
@@ -743,8 +743,8 @@ describe("the Google client", () => {
     expect(await signedInWith()).toBe("defaults.apps")
     expect((await gcal(["personal", "config", "set", "google_client_id", "profile.apps"])).code).toBe(0)
     expect(await signedInWith()).toBe("profile.apps")
-    expect(await signedInWith([], { GCAL_GOOGLE_CLIENT_ID: "env.apps" })).toBe("env.apps")
-    expect(await signedInWith(["--client-id", "flag.apps"], { GCAL_GOOGLE_CLIENT_ID: "env.apps" })).toBe("flag.apps")
+    expect(await signedInWith([], { WCGCAL_GOOGLE_CLIENT_ID: "env.apps" })).toBe("env.apps")
+    expect(await signedInWith(["--client-id", "flag.apps"], { WCGCAL_GOOGLE_CLIENT_ID: "env.apps" })).toBe("flag.apps")
     const exchange = fake.requests.findLast(({ url }) => url === "https://oauth2.googleapis.com/token")
     expect(new URLSearchParams(exchange?.body).get("client_secret")).toBe(SECRET)
     expect(item((await gcal(["doctor", "--json"])).out).oauth_client).toEqual({ client: "own", source: "config" })
@@ -752,10 +752,10 @@ describe("the Google client", () => {
 
   it("warns before the browser when the owner's app has no secret, and refuses google_client_id to an agent", async () => {
     const { gcal, env } = harness()
-    for (const name of ["GCAL_GOOGLE_CLIENT_ID", "GCAL_GOOGLE_CLIENT_SECRET"]) delete env[name]
+    for (const name of ["WCGCAL_GOOGLE_CLIENT_ID", "WCGCAL_GOOGLE_CLIENT_SECRET"]) delete env[name]
     const started = await gcal(["personal", "session", "start", "--client-id", "flag.apps", "--json"])
-    expect(started.err).toContain("set GCAL_GOOGLE_CLIENT_SECRET")
-    expect((await gcal(["personal", "session", "start", "--json"])).err).not.toContain("GCAL_GOOGLE_CLIENT_SECRET")
+    expect(started.err).toContain("set WCGCAL_GOOGLE_CLIENT_SECRET")
+    expect((await gcal(["personal", "session", "start", "--json"])).err).not.toContain("WCGCAL_GOOGLE_CLIENT_SECRET")
     env.AI_AGENT = "claude"
     const refused = await gcal(["config", "set", "--defaults", "google_client_id", "agent.apps", "--json"])
     expect(refused.code).not.toBe(0)
@@ -794,7 +794,7 @@ describe("session start --credential-storage file", () => {
     expect(item(started.out)).toMatchObject({ signed_in: true })
     expect(storageOf(env, "personal")).toBe("file")
     expect(warnings).toHaveLength(1)
-    expect(JSON.parse(readFileSync(join(env.GCAL_CONFIG_DIR ?? "", "credentials.json"), "utf8"))).toHaveProperty([
+    expect(JSON.parse(readFileSync(join(env.WCGCAL_CONFIG_DIR ?? "", "credentials.json"), "utf8"))).toHaveProperty([
       "oauth:google:personal",
     ])
     expect(item((await gcal(["personal", "session", "status", "--json"])).out)).toMatchObject({ state: "saved" })
@@ -802,7 +802,10 @@ describe("session start --credential-storage file", () => {
 
   it("names the unreachable keyring for each profile of a run over several", async () => {
     const { gcal, env } = harness(noKeyring)
-    writeFileSync(join(env.GCAL_CONFIG_DIR ?? "", "config.json"), JSON.stringify({ profiles: { home: {}, work: {} } }))
+    writeFileSync(
+      join(env.WCGCAL_CONFIG_DIR ?? "", "config.json"),
+      JSON.stringify({ profiles: { home: {}, work: {} } }),
+    )
     const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true)
     const listed = await gcal(["session", "list", "--json"])
     stderr.mockRestore()
@@ -819,7 +822,7 @@ describe("session start --credential-storage file", () => {
     const started = await gcal([...start, "--credential-storage", "file"], fake)
     expect(started.code).toBe(0)
     expect(item(started.out)).toMatchObject({ signed_in: true })
-    const file = join(env.GCAL_CONFIG_DIR ?? "", "credentials.json")
+    const file = join(env.WCGCAL_CONFIG_DIR ?? "", "credentials.json")
     if (process.platform !== "win32") expect(statSync(file).mode & 0o777).toBe(0o600)
     expect(JSON.parse(readFileSync(file, "utf8"))).toHaveProperty(["oauth:google:personal"])
     const status = await gcal(["personal", "session", "status", "--check", "--json"], fake)
@@ -844,7 +847,7 @@ describe("session start --credential-storage file", () => {
     expect((await gcal([...start, "--credential-storage", "file"], fake)).code).toBe(0)
     expect(storageOf(env, "personal")).toBe("file")
     expect((await gcal(start, fake)).code).toBe(0)
-    expect(existsSync(join(env.GCAL_CONFIG_DIR ?? "", "credentials.json"))).toBe(false)
+    expect(existsSync(join(env.WCGCAL_CONFIG_DIR ?? "", "credentials.json"))).toBe(false)
     expect(storageOf(env, "personal")).toBe("keyring")
   })
 
@@ -858,11 +861,11 @@ describe("session start --credential-storage file", () => {
 describe("the sign-in file an older gcal kept in the state folder", () => {
   const folders = () => {
     const root = mkdtempSync(join(tmpdir(), "sign-in-file-"))
-    const env = { GCAL_CONFIG_DIR: join(root, "config"), GCAL_STATE_DIR: join(root, "state") }
-    mkdirSync(env.GCAL_STATE_DIR)
-    const old = join(env.GCAL_STATE_DIR, "credentials.json")
+    const env = { WCGCAL_CONFIG_DIR: join(root, "config"), WCGCAL_STATE_DIR: join(root, "state") }
+    mkdirSync(env.WCGCAL_STATE_DIR)
+    const old = join(env.WCGCAL_STATE_DIR, "credentials.json")
     writeFileSync(old, "{}", { mode: 0o600 })
-    return { env, old, current: join(env.GCAL_CONFIG_DIR, "credentials.json") }
+    return { env, old, current: join(env.WCGCAL_CONFIG_DIR, "credentials.json") }
   }
 
   it("moves once to the config folder", () => {
@@ -878,7 +881,7 @@ describe("the sign-in file an older gcal kept in the state folder", () => {
     moveOldSignInFile(env)
     expect(existsSync(old)).toBe(true)
     expect(existsSync(current)).toBe(false)
-    mkdirSync(env.GCAL_CONFIG_DIR)
+    mkdirSync(env.WCGCAL_CONFIG_DIR)
     writeFileSync(current, "[]")
     moveOldSignInFile(env, false)
     expect(readFileSync(current, "utf8")).toBe("[]")

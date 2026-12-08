@@ -19,8 +19,8 @@ const json = (body: unknown) =>
 const setup = async () => {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    GCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
-    GCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
+    WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
+    WCGCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
   }
   const keyring = memoryKeyring()
   const requests: string[] = []

@@ -62,7 +62,7 @@ it("mcp serve refuses a --permission that names no command", async () => {
 })
 
 it("mcp serve refuses to start while the config file saves a key that names no command", async () => {
-  const file = join(process.env.GCAL_CONFIG_DIR ?? "", "config.json")
+  const file = join(process.env.WCGCAL_CONFIG_DIR ?? "", "config.json")
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, JSON.stringify({ defaults: { permissions: { "api.calendar.events.nope": "deny" } } }))
   try {

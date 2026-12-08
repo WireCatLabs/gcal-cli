@@ -43,7 +43,7 @@ const empty = async (env: NodeJS.ProcessEnv, rows: StoreRows, open: OpenStore) =
  * profile, a store that is missing or needs a migration, and every command that writes open it for writing and save
  * the rows.
  *
- * Under `GCAL_READ_ONLY`, or for a read that must save no rows (`saves: false`), a read whose rows are missing gets an
+ * Under `WCGCAL_READ_ONLY`, or for a read that must save no rows (`saves: false`), a read whose rows are missing gets an
  * empty store in a temporary folder instead, as cli-core's `openCrmStore` does, so it creates no `wirecat.db`; the
  * folder goes when the store closes.
  */
