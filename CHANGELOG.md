@@ -2,6 +2,15 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
+## 0.42.1 — 08.12.2026
+
+### Fixed
+
+- **Built on @wirecat/cli-core 3.17.5 (was 3.17.1).** Search by meaning uses `embeddinggemma-gpu` by default: the
+  same EmbeddingGemma model through llama.cpp, 3-5x faster where a GPU answers, and a store moves to it a part per
+  sync. Every WireCat tool that shares the store must be on this core, or it embeds the old vectors again. `doctor`
+  says why `profiles` is empty while a profile is signed in.
+
 ## 0.42.0 — 06.12.2026
 
 ### Added
