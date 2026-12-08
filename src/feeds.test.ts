@@ -47,14 +47,14 @@ const holdsToken = (...folders: string[]): string[] =>
 const harness = () => {
   const keyring = memoryKeyring()
   const folders = {
-    GCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
-    GCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
+    WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
+    WCGCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
     store: mkdtempSync(join(tmpdir(), "store-")),
   }
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    GCAL_CONFIG_DIR: folders.GCAL_CONFIG_DIR,
-    GCAL_STATE_DIR: folders.GCAL_STATE_DIR,
+    WCGCAL_CONFIG_DIR: folders.WCGCAL_CONFIG_DIR,
+    WCGCAL_STATE_DIR: folders.WCGCAL_STATE_DIR,
     MESSAGING_STORE: join(folders.store, "wirecat.db"),
   }
   sessionStorage(env, "personal", keyring).write({
@@ -162,9 +162,9 @@ describe("feeds", () => {
     expect(await errorOf("personal", "calendars", "add", `${FEED}?other=1`)).toMatchObject({ reason: "feed.gone" })
   })
 
-  it("GCAL_READ_ONLY refuses calendars add before the feed is read or kept", async () => {
+  it("WCGCAL_READ_ONLY refuses calendars add before the feed is read or kept", async () => {
     const { errorOf, env, feed, keyring } = harness()
-    env.GCAL_READ_ONLY = "1"
+    env.WCGCAL_READ_ONLY = "1"
     expect((await errorOf("personal", "calendars", "add", FEED)).code).toBe("permission_error")
     expect(feed.asked).toBe(0)
     expect(keyring.get(IDENTITY.appName, "feeds:personal")).toBeNull()

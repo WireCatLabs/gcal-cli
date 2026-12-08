@@ -23,8 +23,8 @@ const harness = ({ signedIn = true, extra = [] }: { signedIn?: boolean; extra?: 
   const keyring = memoryKeyring()
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    GCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
-    GCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
+    WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
+    WCGCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
     MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "store-")), "wirecat.db"),
   }
   if (signedIn) {
@@ -65,13 +65,13 @@ const lists = (requests: ReturnType<typeof fakeGoogleCalendar>["requests"]) =>
   requests.filter(({ path }) => path.endsWith("/events"))
 
 describe("calendar commands over Google", () => {
-  it("GCAL_READ_ONLY with no store reads an empty one and creates no wirecat.db", async () => {
+  it("WCGCAL_READ_ONLY with no store reads an empty one and creates no wirecat.db", async () => {
     const { env, keyring, google } = harness()
     const out: string[] = []
     const code = await run(["personal", "events", "list", "--json"], {
       streams: { data: (text) => out.push(text), diagnostic: () => {} },
       tty: false,
-      env: { ...env, GCAL_READ_ONLY: "1" },
+      env: { ...env, WCGCAL_READ_ONLY: "1" },
       keyring,
       fetch: google.fetch as typeof fetch,
     })
@@ -209,12 +209,12 @@ describe("calendar commands over Google", () => {
 
     const locked = await gcal("personal", "events", "list", "--source", "all", "--json")
     expect(locked.code).toBe(0)
-    env.GCAL_PROFILE_LOCK = "personal"
+    env.WCGCAL_PROFILE_LOCK = "personal"
     const refused = await gcal("personal", "events", "list", "--source", "all", "--json")
     expect(JSON.parse(refused.err.trim().split("\n").at(-1) ?? "{}").error.reason).toBe("profile.locked")
   })
 
-  it("GCAL_READ_ONLY with --source still reads the own synced events when another profile was never opened", async () => {
+  it("WCGCAL_READ_ONLY with --source still reads the own synced events when another profile was never opened", async () => {
     const { gcal, json, env, keyring } = harness()
     sessionStorage(env, "work", keyring).write({
       tokens: {
@@ -227,7 +227,7 @@ describe("calendar commands over Google", () => {
     })
     rememberAccount(IDENTITY, "work", "work@example.com", env)
     await json("personal", "sync")
-    env.GCAL_READ_ONLY = "1"
+    env.WCGCAL_READ_ONLY = "1"
     const listed = await gcal(
       "personal",
       "events",
@@ -527,7 +527,7 @@ describe("calendar commands over Google", () => {
         "--",
         process.execPath,
         "-e",
-        "require('fs').appendFileSync(process.argv[1], process.env.GCAL_EVENT + ' ' + require('fs').readFileSync(0, 'utf8'))",
+        "require('fs').appendFileSync(process.argv[1], process.env.WCGCAL_EVENT + ' ' + require('fs').readFileSync(0, 'utf8'))",
         out,
       ]
       const denied = await next.gcal("personal", "events", "remind", "--json", ...hook)
@@ -542,7 +542,7 @@ describe("calendar commands over Google", () => {
       const [ref, payload] = [line?.slice(0, line.indexOf(" ")), JSON.parse(line?.slice(line.indexOf(" ") + 1) ?? "")]
       expect(ref).toBe(ran.items[0].ref)
       expect(payload).toMatchObject({ ref, starts_at: "2026-11-30T09:00:00.000Z" })
-      expect(next.env.GCAL_EVENT).toBeUndefined()
+      expect(next.env.WCGCAL_EVENT).toBeUndefined()
     } finally {
       vi.useRealTimers()
     }
@@ -697,9 +697,9 @@ describe("calendar commands over Google", () => {
     expect(google.requests).toEqual([])
   })
 
-  it("a misspelled GCAL_PROFILE lists the profiles here too", async () => {
+  it("a misspelled WCGCAL_PROFILE lists the profiles here too", async () => {
     const { gcal, env } = harness()
-    env.GCAL_PROFILE = "persnal"
+    env.WCGCAL_PROFILE = "persnal"
     const answer = await gcal("events", "list", "--json")
     const error = JSON.parse(answer.err.trim().split("\n").at(-1) ?? "{}").error
     expect(error).toMatchObject({ reason: "profile.unknown", details: { profiles: ["personal"] } })
@@ -887,7 +887,7 @@ describe("calendar commands over MCP", () => {
   it("a read-only profile exports events through gcal_read, and the list says it takes -event_type", async () => {
     const { json, env, keyring, google } = harness()
     await json("personal", "sync")
-    const client = await connect({ ...env, GCAL_READ_ONLY: "1" }, keyring, google.fetch as typeof fetch)
+    const client = await connect({ ...env, WCGCAL_READ_ONLY: "1" }, keyring, google.fetch as typeof fetch)
     const found = (await client.callTool({
       name: "gcal_tools_search",
       arguments: { query: "events export" },
@@ -906,7 +906,7 @@ describe("calendar commands over MCP", () => {
     const locked = await run(["personal", "events", "export", "id:1", "--output", file, "--json"], {
       streams: { data: () => {}, diagnostic: () => {} },
       tty: false,
-      env: { ...env, GCAL_READ_ONLY: "1" },
+      env: { ...env, WCGCAL_READ_ONLY: "1" },
       keyring,
     })
     expect(locked).toBe(5)

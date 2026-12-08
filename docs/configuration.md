@@ -17,12 +17,12 @@ gcal personal config unset limit
 `session start` signs in through WireCat's Google app unless you name one of your own. The first of these wins:
 
 1. `--client-file <file>`, your Desktop app client file, or `--client-id <id>`, its client ID;
-2. `GCAL_GOOGLE_CLIENT_ID`;
+2. `WCGCAL_GOOGLE_CLIENT_ID`;
 3. the `google_client_id` setting of the profile, then of the defaults:
    `gcal config set --defaults google_client_id 1234-abc.apps.googleusercontent.com`;
 4. WireCat's app.
 
-With 1 to 3, the secret comes from `GCAL_GOOGLE_CLIENT_SECRET`, never from the settings file. Google refuses a
+With 1 to 3, the secret comes from `WCGCAL_GOOGLE_CLIENT_SECRET`, never from the settings file. Google refuses a
 Desktop app without its secret, so `session start` warns before the browser opens when it has none. Only you change
 `google_client_id`: `config set` refuses it to an agent. `gcal doctor` shows the app a profile without its own setting
 would use as `oauth_client`, with `source` `flag`, `env`, `config` or `constants`.
@@ -118,7 +118,7 @@ A few calls need one more key:
 
 These defaults only become stricter against a broader key: `permissions.api allow` keeps both the question and the
 `deny`. To change one, set that method's own key, such as `permissions.api.calendar.calendars.clear ask`. A key that
-names no method is refused, and `gcal doctor` lists any in the file. `GCAL_READ_ONLY=1`, or `--read-only` for one
+names no method is refused, and `gcal doctor` lists any in the file. `WCGCAL_READ_ONLY=1`, or `--read-only` for one
 run, refuses every write, whatever the permissions say. `gcal <profile> mcp serve --permission api=readonly` makes a
 key stricter for that server only.
 

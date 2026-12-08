@@ -16,12 +16,12 @@ the fix, then run your command again. If it now answers without an error, the fi
 | --- | --- |
 | Not sure what is set up | Run `gcal doctor`. It reads no keyring and uses no network. |
 | `gcal` is not found | Open a new terminal, and check that npm's global folder is on `PATH`. |
-| "name a profile" | Put the profile first, as in `gcal personal config show`, or set `GCAL_PROFILE`. |
+| "name a profile" | Put the profile first, as in `gcal personal config show`, or set `WCGCAL_PROFILE`. |
 | The settings file does not read | `doctor` lists every problem in the file under `config.issues`. Run the `config unset` each one gives, or fix the file by hand. |
 | `doctor` lists `files.problems` | Other users of the computer can read `config.json` or enter its folder. Run each `chmod` that `doctor` prints after "to make it private:". `doctor` never changes a file mode itself. |
 | `profile.wrong-account` or `profile.same-account` | Each Google account has one profile. Use the profile that account already has, or a new profile name for a new account. |
 | `oauth.not-saved` | The sign-in file (`credentials.json` in the config folder, used by `--credential-storage file` and whenever the keyring fails) exists but cannot be read as a sign-in file. Move it aside and sign in again. |
-| A write is refused | The profile's permissions or `GCAL_READ_ONLY` stop it; see [settings](configuration.md#permissions). |
+| A write is refused | The profile's permissions or `WCGCAL_READ_ONLY` stop it; see [settings](configuration.md#permissions). |
 
 ## Sync and missing events
 
@@ -41,11 +41,11 @@ A row that says "in the browser" is Google's page; the other texts are what `gca
 
 | Symptom | Cause and fix |
 | --- | --- |
-| `doctor` shows `oauth_client.client: null` | `doctor` gives the reason: usually `GCAL_GOOGLE_CLIENT_SECRET` is set without `GCAL_GOOGLE_CLIENT_ID`. Set the ID too, or unset the secret so that `gcal` signs in through WireCat's app. A profile already signed in still works: its sign-in keeps its app. |
-| "your Google app has no secret here" | You named your own app with `--client-id`, `GCAL_GOOGLE_CLIENT_ID` or `google_client_id`, but `GCAL_GOOGLE_CLIENT_SECRET` is not set. Google refuses a Desktop app without its secret: set it, or pass `--client-file`. |
+| `doctor` shows `oauth_client.client: null` | `doctor` gives the reason: usually `WCGCAL_GOOGLE_CLIENT_SECRET` is set without `WCGCAL_GOOGLE_CLIENT_ID`. Set the ID too, or unset the secret so that `gcal` signs in through WireCat's app. A profile already signed in still works: its sign-in keeps its app. |
+| "your Google app has no secret here" | You named your own app with `--client-id`, `WCGCAL_GOOGLE_CLIENT_ID` or `google_client_id`, but `WCGCAL_GOOGLE_CLIENT_SECRET` is not set. Google refuses a Desktop app without its secret: set it, or pass `--client-file`. |
 | "the client file can be read by other users of this computer" | Run the `chmod 600` the message gives, then `session start` again. |
 | "could not read a Desktop app OAuth client JSON from the client file" | The file is not a Desktop app client. A **Web application** client's file has the wrong shape. In Google Cloud Console, make a client of type **Desktop app** ([step 6](installation.md#6-make-the-client-and-download-its-file)) and pass its file. |
-| Google shows `redirect_uri_mismatch` in the browser | `GCAL_GOOGLE_CLIENT_ID` names a Web application client. `gcal` signs in through a local address on your computer, which only a Desktop app client allows. Make a Desktop app client and use its ID and secret. |
+| Google shows `redirect_uri_mismatch` in the browser | `WCGCAL_GOOGLE_CLIENT_ID` names a Web application client. `gcal` signs in through a local address on your computer, which only a Desktop app client allows. Make a Desktop app client and use its ID and secret. |
 | Google shows `deleted_client` or `invalid_client` in the browser, or says the client was not found | The client was deleted, or the client ID is wrong. Google can restore a deleted client within 30 days; otherwise make a new client ([step 6](installation.md#6-make-the-client-and-download-its-file)). |
 | "Google sign-in was refused (HTTP …)" right after you allow access | Google refused the client when `gcal` asked for the sign-in. Most often the client secret does not match the client ID, for example after you added a new secret. Download the file with the current secret, and pass it again. |
 | Google blocks the sign-in because the app is not verified or you have no access, and `gcal` ends with "Google sign-in timed out" | The app is in **Testing**, and this Google account is not a test user. Add it under **Audience → Test users** ([step 4](installation.md#4-audience)), or publish the app, then run `session start` again. |

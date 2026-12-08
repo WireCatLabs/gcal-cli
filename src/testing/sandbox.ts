@@ -8,11 +8,11 @@ const saved = { ...process.env }
 // cli-base's setup already gave this file a fresh TMPDIR and HOME, a keyring that throws and no network, and points
 // every folder and store variable at them (WC-TEST-1, WC-STORE-14). The config folder is set only because tests
 // write into it by name.
-process.env.GCAL_CONFIG_DIR = join(tmpdir(), "config")
-process.env.GCAL_NO_UPDATE_CHECK = "1"
-process.env.GCAL_TEST_ARGV_LOG = ARGV_LOG
-delete process.env.GCAL_PROFILE
-delete process.env.GCAL_READ_ONLY
+process.env.WCGCAL_CONFIG_DIR = join(tmpdir(), "config")
+process.env.WCGCAL_NO_UPDATE_CHECK = "1"
+process.env.WCGCAL_TEST_ARGV_LOG = ARGV_LOG
+delete process.env.WCGCAL_PROFILE
+delete process.env.WCGCAL_READ_ONLY
 delete process.env.AI_AGENT
 delete process.env.CLAUDECODE
 

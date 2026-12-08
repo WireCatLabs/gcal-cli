@@ -49,7 +49,7 @@ it("doctor answers without a config file", async () => {
 })
 
 it("doctor names the store, the OAuth app and where it comes from, and the profile lock", async () => {
-  const bare = { ...process.env, GCAL_GOOGLE_CLIENT_ID: "", GCAL_GOOGLE_CLIENT_SECRET: "" }
+  const bare = { ...process.env, WCGCAL_GOOGLE_CLIENT_ID: "", WCGCAL_GOOGLE_CLIENT_SECRET: "" }
   const report = json((await ran(["doctor", "--json"], bare)).out).item
   expect(report).toMatchObject({
     store: { path: expect.any(String), exists: expect.any(Boolean) },
@@ -57,16 +57,16 @@ it("doctor names the store, the OAuth app and where it comes from, and the profi
     profile_lock: null,
     credential_file: { found: false },
   })
-  const own = { ...bare, GCAL_GOOGLE_CLIENT_ID: "fixture.apps", GCAL_PROFILE_LOCK: "work" }
+  const own = { ...bare, WCGCAL_GOOGLE_CLIENT_ID: "fixture.apps", WCGCAL_PROFILE_LOCK: "work" }
   expect(json((await ran(["doctor", "--json"], own)).out).item).toMatchObject({
     oauth_client: { client: "own", source: "env" },
     profile_lock: "work",
   })
-  const secretOnly = { ...bare, GCAL_GOOGLE_CLIENT_SECRET: "fixture-secret" }
+  const secretOnly = { ...bare, WCGCAL_GOOGLE_CLIENT_SECRET: "fixture-secret" }
   expect(json((await ran(["doctor", "--json"], secretOnly)).out).item.oauth_client).toEqual({
     client: null,
     source: null,
-    reason: expect.stringContaining("GCAL_GOOGLE_CLIENT_ID"),
+    reason: expect.stringContaining("WCGCAL_GOOGLE_CLIENT_ID"),
   })
 })
 
@@ -87,7 +87,7 @@ it("doctor --online says whether npm has a newer gcal, asking npm only", async (
 })
 
 const withConfig = async (text: string, check: (config: unknown) => void) => {
-  const dir = process.env.GCAL_CONFIG_DIR ?? ""
+  const dir = process.env.WCGCAL_CONFIG_DIR ?? ""
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, "config.json"), text)
   try {
@@ -130,14 +130,14 @@ it("doctor names a saved permission key no command checks", async () => {
 })
 
 it("doctor reports settings an environment variable breaks, and still answers", async () => {
-  const report = json((await ran(["doctor", "--json"], { ...process.env, GCAL_EMBEDDING_DIMS: "many" })).out).item
+  const report = json((await ran(["doctor", "--json"], { ...process.env, WCGCAL_EMBEDDING_DIMS: "many" })).out).item
   expect(report).toMatchObject({ config: { issues: [] }, settings: { error: expect.any(String) }, profiles: null })
 })
 
 it.skipIf(process.platform === "win32")(
   "doctor names a config file and folder others can read, with the chmod that fixes each",
   async () => {
-    const dir = process.env.GCAL_CONFIG_DIR ?? ""
+    const dir = process.env.WCGCAL_CONFIG_DIR ?? ""
     const file = join(dir, "config.json")
     mkdirSync(dir, { recursive: true })
     writeFileSync(file, "{}")
@@ -174,7 +174,7 @@ it("config show names the profile it was given", async () => {
 })
 
 it("config migrate writes the settings the file lacks, keeps the owner's, and repeats as a no-op", async () => {
-  const file = join(process.env.GCAL_CONFIG_DIR ?? "", "config.json")
+  const file = join(process.env.WCGCAL_CONFIG_DIR ?? "", "config.json")
   mkdirSync(join(file, ".."), { recursive: true })
   writeFileSync(file, JSON.stringify({ profiles: {}, defaults: { limit: 5 } }))
   try {

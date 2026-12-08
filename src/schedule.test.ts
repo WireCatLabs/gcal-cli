@@ -34,8 +34,8 @@ const harness = (platform: NodeJS.Platform = "linux", entry?: string[]) => {
     PATH: (process.env.PATH ?? "").split(delimiter).filter(isAbsolute).join(delimiter),
     HOME: join(root, "home"),
     XDG_CONFIG_HOME: join(root, "home", ".config"),
-    GCAL_CONFIG_DIR: join(root, "config"),
-    GCAL_STATE_DIR: join(root, "state"),
+    WCGCAL_CONFIG_DIR: join(root, "config"),
+    WCGCAL_STATE_DIR: join(root, "state"),
     MESSAGING_STORE: join(root, "wirecat.db"),
   }
   const { system, ran } = machine(platform, entry)
@@ -65,7 +65,7 @@ describe("gcal schedule", () => {
       kind: "command",
       argv: REMIND,
       when: { every: 5 },
-      environment: { GCAL_PROFILE: "personal" },
+      environment: { WCGCAL_PROFILE: "personal" },
     })
     const units = join(env.XDG_CONFIG_HOME ?? "", "systemd", "user")
     const service = readFileSync(join(units, "gcal-schedule-reminders.service"), "utf8")
@@ -147,18 +147,18 @@ describe("gcal schedule", () => {
     expect(existsSync(join(env.XDG_CONFIG_HOME ?? "", "systemd", "user", "gcal-schedule-reminders.timer"))).toBe(false)
   })
 
-  it("refuses to install, remove, run or exec a schedule under GCAL_READ_ONLY", async () => {
+  it("refuses to install, remove, run or exec a schedule under WCGCAL_READ_ONLY", async () => {
     const { gcal, env, ran, file } = harness("linux")
-    env.GCAL_READ_ONLY = "1"
+    env.WCGCAL_READ_ONLY = "1"
     const added = await gcal("personal", "schedule", "command", "reminders", "--every", "5m", "--json", "--", ...REMIND)
     expect(added.code).not.toBe(0)
     expect(JSON.parse(added.err).error.code).toBe("permission_error")
     expect(existsSync(file)).toBe(false)
     expect(ran).toEqual([])
 
-    delete env.GCAL_READ_ONLY
+    delete env.WCGCAL_READ_ONLY
     await gcal("personal", "schedule", "command", "reminders", "--every", "5m", "--", ...REMIND)
-    env.GCAL_READ_ONLY = "1"
+    env.WCGCAL_READ_ONLY = "1"
     for (const words of [
       ["remove", "reminders"],
       ["run", "reminders"],
@@ -179,7 +179,7 @@ describe("gcal schedule", () => {
       const script = join(root, "fake-gcal.js")
       writeFileSync(
         script,
-        `require("fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ argv: process.argv.slice(2), profile: process.env.GCAL_PROFILE }))\n`,
+        `require("fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ argv: process.argv.slice(2), profile: process.env.WCGCAL_PROFILE }))\n`,
       )
       const { gcal, file } = harness("linux", [process.execPath, script])
       await gcal("personal", "schedule", "command", "reminders", "--every", "5m", "--", ...REMIND)
@@ -187,6 +187,25 @@ describe("gcal schedule", () => {
       expect(exec.code, exec.err).toBe(0)
       expect(JSON.parse(readFileSync(seen, "utf8"))).toEqual({ argv: REMIND, profile: "personal" })
       expect(JSON.parse(readFileSync(join(file, "..", "last.json"), "utf8")).exitCode).toBe(0)
+    },
+  )
+
+  it.skipIf(process.platform === "win32")(
+    "a schedule saved before the WCGCAL_ rename, with GCAL_ names, still runs under the new names",
+    async () => {
+      const root = mkdtempSync(join(tmpdir(), "entry-"))
+      const seen = join(root, "seen.json")
+      const script = join(root, "fake-gcal.js")
+      writeFileSync(
+        script,
+        `require("fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ old: process.env.GCAL_PROFILE ?? null, profile: process.env.WCGCAL_PROFILE }))\n`,
+      )
+      const { gcal, file } = harness("linux", [process.execPath, script])
+      await gcal("personal", "schedule", "command", "reminders", "--every", "5m", "--", ...REMIND)
+      writeFileSync(file, readFileSync(file, "utf8").replaceAll('"WCGCAL_', '"GCAL_'))
+      const exec = await gcal("schedule", "exec", file)
+      expect(exec.code, exec.err).toBe(0)
+      expect(JSON.parse(readFileSync(seen, "utf8"))).toEqual({ old: null, profile: "personal" })
     },
   )
 })

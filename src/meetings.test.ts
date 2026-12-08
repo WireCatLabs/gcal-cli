@@ -26,8 +26,8 @@ const harness = ({
   const keyring = memoryKeyring()
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    GCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
-    GCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
+    WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
+    WCGCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
     MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "store-")), "wirecat.db"),
   }
   sessionStorage(env, "personal", keyring).write({
@@ -238,7 +238,7 @@ describe("meetings over Google Meet", () => {
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
         entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)],
       )
-    const records = files(env.GCAL_STATE_DIR ?? "")
+    const records = files(env.WCGCAL_STATE_DIR ?? "")
       .map((path) => readFileSync(path, "latin1"))
       .join("\n")
     expect(records).toContain("/v2/conferenceRecords")
@@ -325,12 +325,12 @@ describe("meetings over Google Meet", () => {
     expect(shown.answer.item.provider_id).toBe(RECORD)
   })
 
-  it("GCAL_READ_ONLY with a store that cannot be opened fails, and serves no empty one in its place", async () => {
+  it("WCGCAL_READ_ONLY with a store that cannot be opened fails, and serves no empty one in its place", async () => {
     const { raw, env } = harness()
     const broken = join(mkdtempSync(join(tmpdir(), "store-broken-")), "wirecat.db")
     writeFileSync(broken, "not a SQLite file")
     const read = await raw(["personal", "meetings", "list", "--offline", "--json"], {
-      GCAL_READ_ONLY: "1",
+      WCGCAL_READ_ONLY: "1",
       MESSAGING_STORE: broken,
     })
     expect(read.code).not.toBe(0)
@@ -496,9 +496,9 @@ describe("the shared meetings commands over stored Meet calls", () => {
     }
   })
 
-  it("GCAL_READ_ONLY with no store reads an empty one and creates no wirecat.db", async () => {
+  it("WCGCAL_READ_ONLY with no store reads an empty one and creates no wirecat.db", async () => {
     const { raw, env } = harness()
-    const read = await raw(["personal", "meetings", "transcript", "1", "--json"], { GCAL_READ_ONLY: "1" })
+    const read = await raw(["personal", "meetings", "transcript", "1", "--json"], { WCGCAL_READ_ONLY: "1" })
     expect(existsSync(env.MESSAGING_STORE ?? "")).toBe(false)
     expect(read.code).not.toBe(0)
     expect(JSON.parse(read.err.join("\n").trim().split("\n").at(-1) ?? "{}").error.code).toBe("not_found")
@@ -673,8 +673,8 @@ describe("meetings create and update over Google Meet spaces", () => {
   it("a profile with no Google account is told to sign in with --grant meetings, write being the default", async () => {
     const { raw } = harness({ scopes: WRITES })
     const config = {
-      GCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
-      GCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
+      WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
+      WCGCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
     }
     const created = await raw(["personal", "meetings", "create", "--yes", "--json"], config)
     expect(created.code).not.toBe(0)

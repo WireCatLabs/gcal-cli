@@ -14,8 +14,8 @@ const harness = () => {
   const keyring = memoryKeyring()
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    GCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
-    GCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
+    WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
+    WCGCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
     MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "store-")), "wirecat.db"),
   }
   sessionStorage(env, "personal", keyring).write({
@@ -123,14 +123,14 @@ it("search all refuses mail, which wcat searches, and keeps a locked profile to 
   const mail = await gcal("personal", "search", "all", "invoice", "--only", "mail", "--json")
   expect(mail.code).toBe(2)
   expect(mail.err).toContain("wcat search mail")
-  env.GCAL_PROFILE_LOCK = "personal"
+  env.WCGCAL_PROFILE_LOCK = "personal"
   const locked = await gcal("personal", "search", "all", "planning", "--source", "telegram", "--json")
   expect(locked.err).toContain("profile.locked")
 })
 
 it("search all obeys permissions.search.all", async () => {
   const { gcal, env } = harness()
-  const file = join(env.GCAL_CONFIG_DIR ?? "", "config.json")
+  const file = join(env.WCGCAL_CONFIG_DIR ?? "", "config.json")
   writeFileSync(file, JSON.stringify({ defaults: { permissions: { "search.all": "deny" } } }))
   const denied = await gcal("personal", "search", "all", "planning", "--json")
   expect(denied.code).not.toBe(0)

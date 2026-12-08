@@ -34,7 +34,7 @@ const credentialFile = (env: NodeJS.ProcessEnv) => {
 const oauthClient = (env: NodeJS.ProcessEnv) => {
   const { shared } = configuration.resolveSettings({}, { env, readOnly: true, needsProfile: false, withIssues: true })
   const configClientId = typeof shared.google_client_id === "string" ? shared.google_client_id : undefined
-  return oauthClientReport(googleApp({ env, prefix: "GCAL", configClientId }))
+  return oauthClientReport(googleApp({ env, prefix: IDENTITY.envPrefix, configClientId }))
 }
 
 /** cli-core's doctor, with `--online`, and where each profile's sign-in is kept as gcal's own field. */
