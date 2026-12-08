@@ -56,7 +56,7 @@ A row that says "in the browser" is Google's page; the other texts are what `gca
 | "this profile signed in without access to Google Meet" (`oauth.scope-missing`, grant `meetings`) | The owner runs the `session start` line the message gives; an agent shows it and does not run it. It names the grants the profile holds too, since a new sign-in replaces them. |
 | "Google Meet has not finished the transcript yet" | Google makes the transcript after the call. `meetings sync` keeps the call due and reads it next time; nothing to do. If a call holds the sync for 25 days, its answer says so: Google deletes the call 30 days after it ends. |
 | "the Google Calendar API is turned off for this OAuth project" | Sign-in worked, but the project's Calendar API is off. [Turn it on](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) in the project of your client, wait a few minutes, and run the command again. |
-| "Google sign-in was refused (HTTP 400); run gcal personal session start again" (`oauth.expired`) a week after sign-in | Your app is in **Testing**, where a sign-in ends 7 days after consent ([Google's note](https://developers.google.com/identity/protocols/oauth2#expiration)). Run `session start` again. To stop this, publish the app: see [step 4](installation.md#4-audience). |
+| "Google sign-in was refused (HTTP 400); … to fix: gcal personal session start" (`oauth.expired`) a week after sign-in | Your app is in **Testing**, where a sign-in ends 7 days after consent ([Google's note](https://developers.google.com/identity/protocols/oauth2#expiration)). Run `session start` again. To stop this, publish the app: see [step 4](installation.md#4-audience). |
 
 ## If it still does not work
 

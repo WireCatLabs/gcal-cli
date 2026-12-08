@@ -89,7 +89,9 @@ gcal session list                       # every profile here, and whether each h
 
 `session status` gives the permissions Google granted (`scopes`), when the access token runs out (`expires_at`) and
 `state`: `saved` or `missing`. With `--check`, it asks Google and adds the account's email address and `grants`, the
-permissions in `--grant`'s words, and `access.provider`: `read-write`, `read` or `unknown`; `verified: true` means
+permissions in `--grant`'s words, `access.provider`: `read-write`, `read` or `unknown`, and `access.wirecat`: `on`,
+or `off` when a WireCat write switch (`gcal config set writes off`, or `writes.all` for every tool) stops writes;
+`verified: true` means
 Google accepted the sign-in just now. A read-only sign-in also gets the line that makes it read-write:
 `for write: gcal personal session start`, which the owner runs, not an agent. `session end` removes
 the sign-in from where it is kept; it keeps which account the profile is, and your stored calendar data. In a run with

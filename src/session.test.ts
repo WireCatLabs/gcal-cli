@@ -487,7 +487,7 @@ describe("the account lookup", () => {
       google({ email: "someone@example.com" }),
     )
     expect(failure(checked.err).reason).toBe("profile.wrong-account")
-    expect(failure(checked.err).message).toContain("run gcal personal session start")
+    expect(failure(checked.err).message).toMatch(/does not run it; to fix: gcal personal session start$/)
   })
 
   it("drops the old client secret when signing in again with a client that has none", async () => {

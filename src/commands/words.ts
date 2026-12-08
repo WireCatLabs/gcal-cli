@@ -11,12 +11,11 @@ const fixFor = (error: CliError, start: string): string | undefined => {
   const { reason, grant, grants, next } = error.details
   switch (reason) {
     case "oauth.expired":
-      return `run ${start} again`
     case "session.missing":
-      return `run ${start}`
+      return `${OWNER_RUNS}; to fix: ${start}`
     // At sign-in the same reason means "use a new profile": signing in again there is what was just refused.
     case "profile.wrong-account":
-      return next === "sign-in" ? `run ${start}` : undefined
+      return next === "sign-in" ? `${OWNER_RUNS}; to fix: ${start}` : undefined
     case "oauth.scope-missing": {
       if (typeof grant !== "string") return undefined
       const asked = (typeof grants === "string" ? grants : grant).split(",").filter(Boolean)
