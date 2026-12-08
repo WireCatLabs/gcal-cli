@@ -2,7 +2,31 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
-## 0.41.3 — 06.12.2026
+## 0.42.0 — 06.12.2026
+
+### Added
+
+- **`session start --access read|write`.** `--access read` signs in to read only. Before the browser opens,
+  `session start` prints what it asks for. `--grant write` stays accepted and changes nothing.
+- **`session status --check` and the sign-in answer show `access.provider`**: `read-write`, `read` or `unknown`.
+  `session status` on a read-only sign-in prints the line that makes it read-write. `access.wirecat` says whether
+  WireCat writes are on.
+- **Write switches (cli-core 3.17.0).** `gcal config set writes off` stops gcal's writes, `gcal config set
+  writes.all off` stops every WireCat tool's. Turning one on works only at a terminal or from WireCat Desktop. A
+  sign-in still runs with them off.
+
+### Changed — may break callers
+
+- **A new sign-in asks for write by default.** It asks Google to read your calendars and to create, change and
+  delete events (`calendar.events`, never the full `calendar` scope), so Google's consent page asks for more than
+  before. Sign-ins made before keep what they hold.
+- **A sign-in again keeps every grant the profile holds.** Only `--access read` drops grants: it is a read-only
+  sign-in, so it leaves out write and `sharing` and keeps `meetings`. Otherwise `meetings` and `sharing` stay until
+  `session end`.
+- **A missing Google permission gives one line for the owner to run**, at the end of the message after `to fix: `,
+  with the real profile and every grant the profile holds, such as `gcal personal session start --grant meetings`.
+  The owner runs it (a terminal, or WireCat Desktop); an agent shows the line and does not run it. The skill says the
+  same.
 
 ### Fixed
 
@@ -12,6 +36,10 @@ Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 - **Built on @wirecat/cli-core 3.15.5 and @wirecat/cli-base 3.2.10** (were 3.12.0 and 3.2.5). cli-core 3.15.5 is
   what makes every sync embed, and it needs cli-base 3.2.8 or newer. `meetings sync --meeting` also stores the
   meeting's files.
+- **No black console windows flash on Windows.** cli-core 3.17.1 (from 3.16.5) starts every program a tool runs
+  (PowerShell for schedules and notifications, the model processes, ffmpeg, a background server) with its window
+  hidden, and a schedule's Task Scheduler task starts node through a hidden launcher. Under WireCat Desktop each of
+  them opened a console window for a moment. A test now fails when a new start in gcal leaves `windowsHide` out.
 
 ## 0.41.2 — 04.12.2026
 
