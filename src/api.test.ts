@@ -534,9 +534,7 @@ describe("writes", () => {
         }
       const deleted = await tool("gcal_write", "api calendar-events-delete", { calendar_id: "primary", event_id: "e1" })
       expect(deleted.isError).toBe(true)
-      expect(JSON.parse(deleted.content[0]?.text ?? "").error.message).toContain(
-        "the read-only lock blocks this change",
-      )
+      expect(JSON.parse(deleted.content[0]?.text ?? "").error.message).toContain("this process is read-only")
       expect((await tool("gcal_read", "api calendar-colors-get", {})).isError).toBeFalsy()
       expect(toCalendar(fake.requests).map(({ url }) => url.pathname)).toEqual(["/calendar/v3/colors"])
     } finally {
