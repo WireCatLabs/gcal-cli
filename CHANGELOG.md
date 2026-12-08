@@ -2,6 +2,23 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
+## 0.44.0 — 09.12.2026
+
+### Changed — may break callers
+
+- **Rename `GCAL_*` to `WCGCAL_*`.** From this release gcal reads only the `WCGCAL_` names (`WCGCAL_PROFILE`,
+  `WCGCAL_PROFILE_LOCK`, `WCGCAL_CONFIG_DIR`, `WCGCAL_STATE_DIR`, `WCGCAL_CACHE_DIR`, `WCGCAL_READ_ONLY`,
+  `WCGCAL_GOOGLE_CLIENT_ID`, `WCGCAL_GOOGLE_CLIENT_SECRET`, `WCGCAL_NO_UPDATE_CHECK`, `WCGCAL_EMBEDDING_DIMS`); the
+  old `GCAL_*` names do nothing. A program that `events remind` starts gets `WCGCAL_EVENT` and `WCGCAL_PROFILE`.
+  Rename them in your shell profile, scripts, cron jobs and systemd units. Schedules saved before keep running.
+  Restart a running `mcp serve` or `mcp server start`.
+
+### Fixed
+
+- **An MCP call answers as the same command in a terminal** (cli-core 3.19.0): the same refusals with the owner's fix
+  line, MCP field names in errors, option defaults in the tool schemas, and a command kept off MCP says that the owner
+  runs it in a terminal.
+
 ## 0.43.0 — 08.12.2026
 
 ### Changed — may break callers
