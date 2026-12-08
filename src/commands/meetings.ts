@@ -7,6 +7,7 @@ import {
   createMeetingManagement,
   environmentOf,
   fetchesOnly,
+  fileOptionOf,
   inCommandRun,
   itemOf,
   type MeetingCommandDeps,
@@ -17,7 +18,6 @@ import {
   NO_EFFECTS,
   outputFor,
   pagingOf,
-  readsOverMcp,
   refuseOffline,
   renderAnswer,
   runBudgetOf,
@@ -363,7 +363,7 @@ export const meetingsMount = () => {
       const reads =
         effects?.remote === "read"
           ? (storeOnly || unread) && effects.local === "read"
-          : effects?.local === "read" || (readsOverMcp(at) && !fetchesOnly(at))
+          : effects?.local === "read" || fileOptionOf(at) !== undefined
       // Without the grant a read can keep nothing from Google, so it saves no Google Meet account either.
       const { store, accountId } = await storeFor(env, reads, meetRows(email), openGcalStore, {
         saves: !(unread && effects?.remote === "read"),
