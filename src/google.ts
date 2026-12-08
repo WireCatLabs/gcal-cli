@@ -86,9 +86,14 @@ export const storageOf = (env: NodeJS.ProcessEnv, profile: string): CredentialSt
   signInFile(env).read(oauthAccount("google", profile)) ? "file" : "keyring"
 
 /** The keyring, falling back to the file (WC-SECR-4); the entry `session start` keeps, read where it is. */
-export const sessionStorage = (env: NodeJS.ProcessEnv, profile: string, keyring?: KeyringStore): TokenStorage =>
+export const sessionStorage = (
+  env: NodeJS.ProcessEnv,
+  profile: string,
+  keyring?: KeyringStore,
+  storage: CredentialStorage | "auto" = "auto",
+): TokenStorage =>
   credentialStorage({
-    credentials: credentialsOptions(env, "auto", keyring),
+    credentials: credentialsOptions(env, storage, keyring),
     account: oauthAccount("google", profile),
     codec: googleTokenCodec,
   })

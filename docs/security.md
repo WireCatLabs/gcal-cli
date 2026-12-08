@@ -4,9 +4,10 @@ What WireCat CLIs share — the keyring, permissions, MCP and what never reaches
 [shared security page](https://wirecat.dev/en/docs/security). This page keeps only what is particular to `gcal`.
 
 `gcal` keeps its settings in `config.json` and its state in the folders `gcal doctor` shows. It talks only to Google,
-and asks for read access to Calendar and your email address. `session start --grant write` adds the events,
-`--grant sharing` adds who can see a calendar, and `--grant meetings` adds read access to your Google Meet calls:
-nothing more. The table is in [sign in to Google](usage.md#sign-in-to-google).
+and asks for your email address, read access to Calendar and access to change events (`calendar.events`, never the
+full `calendar` scope that empties and deletes calendars). `session start --access read` leaves the events access
+out, `--grant sharing` adds who can see a calendar, and `--grant meetings` adds read access to your Google Meet calls:
+nothing more. Before the browser opens, `session start` prints what it asks for. The table is in [sign in to Google](usage.md#sign-in-to-google).
 
 Google Meet participant names and transcripts are written by other people. `gcal` marks them untrusted for an agent,
 and keeps the Drive files Google made by their id only: it never downloads them.

@@ -36,7 +36,7 @@ import { spacePorts } from "../meet/spaces.js"
 import { MEET_PROVIDER } from "../store.js"
 import { type StoreRows, storeFor } from "./open-store.js"
 import type { GcalEnvironment } from "./session.js"
-import { inWords, signInWords, wordedApi } from "./words.js"
+import { inWords, OWNER_RUNS, signInWords, wordedApi } from "./words.js"
 
 interface Opened {
   /** Absent for a space write: it changes Google only, and keeps nothing. */
@@ -303,7 +303,7 @@ export const meetingsMount = () => {
       if (!email)
         throw new CliError(
           "authentication_error",
-          `profile ${profile} has no Google account yet; run ${signInWords(profile)} --grant ${spaceWrite ? "write,meetings" : "meetings"}`,
+          `profile ${profile} has no Google account yet; ${OWNER_RUNS}; to fix: ${signInWords(profile)} --grant meetings`,
           { reason: "session.missing" },
         )
       const effects = metaOf(at).effects

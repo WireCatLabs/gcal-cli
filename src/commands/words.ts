@@ -3,22 +3,33 @@ import type { GoogleApi } from "../google-api.js"
 import { IDENTITY } from "../identity.js"
 
 const LIST_METHODS = `run ${IDENTITY.command} api list`
+// A sign-in opens the owner's browser and a consent screen, so an agent that runs it only stalls.
+export const OWNER_RUNS =
+  "the owner runs the fix (a terminal, or WireCat Desktop); an agent shows this line and does not run it"
 
 const fixFor = (error: CliError, start: string): string | undefined => {
   const { reason, grant, grants, next } = error.details
   switch (reason) {
     case "oauth.expired":
-      return `run ${start} again`
     case "session.missing":
-      return `run ${start}`
+      return `${OWNER_RUNS}; to fix: ${start}`
     // At sign-in the same reason means "use a new profile": signing in again there is what was just refused.
     case "profile.wrong-account":
-      return next === "sign-in" ? `run ${start}` : undefined
-    case "oauth.scope-missing":
-      if (grant === "read") return `run ${start} again and allow it on the consent screen`
-      return typeof grant === "string"
-        ? `run ${start} --grant ${typeof grants === "string" ? grants : grant} again and leave it ticked on the consent screen`
-        : undefined
+      return next === "sign-in" ? `${OWNER_RUNS}; to fix: ${start}` : undefined
+    case "oauth.scope-missing": {
+      if (typeof grant !== "string") return undefined
+      const asked = (typeof grants === "string" ? grants : grant).split(",").filter(Boolean)
+      const extras = asked.filter((one) => one !== "write" && one !== "read")
+      // A profile that holds no write keeps it that way: the line adds what is missing, it does not widen the rest.
+      // Sharing is a write grant, which `--access read` refuses, so needing it means a read-write sign-in.
+      const line = [
+        start,
+        ...(asked.includes("write") || asked.includes("sharing") ? [] : ["--access read"]),
+        ...(extras.length ? [`--grant ${extras.join(",")}`] : []),
+      ].join(" ")
+      // The line goes last so a reader can take everything after "to fix: " as the command.
+      return `leave every box ticked on Google's page; ${OWNER_RUNS}; to fix: ${line}`
+    }
     case "api.unknown-method":
       return LIST_METHODS
     default:

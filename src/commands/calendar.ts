@@ -17,7 +17,7 @@ import { IDENTITY } from "../identity.js"
 import { CONFERENCES } from "../meet/ids.js"
 import { type StoreRows, storeFor } from "./open-store.js"
 import type { GcalEnvironment } from "./session.js"
-import { signInWords, wordedApi } from "./words.js"
+import { OWNER_RUNS, signInWords, wordedApi } from "./words.js"
 
 type AccountKey = { provider: string; account: string }
 type ProfileRow = [profile: string, key: AccountKey]
@@ -79,7 +79,7 @@ const openProfile = async (command: Command, { readOnly }: { readOnly: boolean }
   if (!account) {
     throw new CliError(
       "authentication_error",
-      `profile ${profile} has no Google account yet; run ${IDENTITY.command} ${profile} session start`,
+      `profile ${profile} has no Google account yet; ${OWNER_RUNS}; to fix: ${IDENTITY.command} ${profile} session start`,
       { reason: "session.missing" },
     )
   }

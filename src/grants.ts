@@ -1,6 +1,8 @@
 import { CliError } from "@wirecat/cli-base"
 
-/** What `session start --grant write` adds: events only, never sharing or whole calendars. */
+// Kept here, not imported from google.ts, which imports identity and the fetch layer.
+const READ_SCOPE = "https://www.googleapis.com/auth/calendar.readonly"
+/** What a sign-in adds for writing, unless `--access read`: events only, never sharing or whole calendars. */
 export const EVENTS_SCOPE = "https://www.googleapis.com/auth/calendar.events"
 /** `--grant sharing`: who can see and change a calendar. Not `calendar.calendars`, which also empties and deletes them. */
 export const ACLS_SCOPE = "https://www.googleapis.com/auth/calendar.acls"
@@ -30,6 +32,48 @@ export const scopesFor = (grants: readonly Grant[]): string[] => [
 /** What saved scopes allow, in `--grant`'s words. */
 export const grantsOf = (scopes: readonly string[]): Grant[] =>
   GRANTS.filter((grant) => scopes.includes(GRANT_SCOPES[grant]))
+
+export const ACCESS_LEVELS = ["read", "write"] as const
+export type Access = (typeof ACCESS_LEVELS)[number]
+
+/** The grants that change something at Google; `--access read` asks for none of them. */
+export const WRITE_GRANTS: readonly Grant[] = ["write", "sharing"]
+
+/**
+ * What a sign-in asks for: write unless `--access read`, the extras named, and the extras the profile holds. A new
+ * sign-in replaces every scope, so leaving a held one out would take it away.
+ */
+export const grantsToAsk = (access: Access, named: readonly Grant[], held: readonly Grant[]): Grant[] =>
+  GRANTS.filter((grant) => {
+    if (grant === "write") return access === "write"
+    if (access === "read" && WRITE_GRANTS.includes(grant)) return false
+    return named.includes(grant) || held.includes(grant)
+  })
+
+/** What `session status` and the sign-in answer show of the provider's side. */
+export const providerAccess = (scopes: readonly string[] | undefined): "read" | "read-write" | "unknown" =>
+  !scopes ? "unknown" : scopes.includes(EVENTS_SCOPE) ? "read-write" : scopes.includes(READ_SCOPE) ? "read" : "unknown"
+
+const WHAT: Record<Grant, string> = {
+  write: "create, change and delete events (calendar.events)",
+  sharing: "see and change who can see a calendar (calendar.acls)",
+  meetings: "read Google Meet calls, who joined, their transcripts and Drive files (meetings.space.readonly)",
+}
+
+/** The line `session start` prints before the browser opens, so the owner knows what the consent screen will ask. */
+export const askingWords = (grants: readonly Grant[]): string => {
+  const parts = [
+    "read your calendars",
+    ...grants.map((grant) => WHAT[grant]),
+    ...(scopesFor(grants).includes(MEET_WRITE_SCOPE)
+      ? ["make Google Meet spaces and change the ones gcal made (meetings.space.created)"]
+      : []),
+  ]
+  const choice = grants.includes("write")
+    ? "read only: add --access read"
+    : "to change events too: leave out --access read"
+  return `Asking Google for: ${parts.join(", and ")}; ${choice}`
+}
 
 /**
  * A grant the sign-in lacks. A new sign-in replaces every scope the profile held, so `grants` names those too: signing

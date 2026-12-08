@@ -1329,7 +1329,7 @@
         "mcp",
         "add"
       ],
-      "summary": "add this profile's local MCP server to Codex or Claude Code",
+      "summary": "add this profile's local MCP server to Codex, Claude Code or Hermes Agent",
       "effects": {
         "remote": "none",
         "local": "write"
@@ -1769,8 +1769,8 @@
       "start"
     ],
     "signIn": {
-      "gives": "Lets your agent read your Google calendars, and change events when you allow it.",
-      "asks": "Google asks you to sign in and allow read-only access to your calendars.",
+      "gives": "Lets your agent read your Google calendars and create, change and delete events; read-only is an option.",
+      "asks": "Google asks you to sign in and allow reading your calendars and changing their events, or reading only.",
       "methods": [
         {
           "id": "browser",

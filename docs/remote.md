@@ -32,7 +32,7 @@ connection keeps working as before.
 - **Profile permissions decide what the app may change.** Over MCP there is no one to ask, so a permission set to
   `ask` lets the command run. By default that includes creating, changing and deleting events, and sharing a calendar
   with anyone ([permissions](configuration.md#permissions)). The app's own approval is separate and depends on its
-  settings. A change also needs the Google write grant: a profile signed in without `--grant write` only reads
+  settings. A change also needs the Google write grant: a profile signed in with `--access read` only reads
   ([sign in](usage.md#sign-in-to-google)).
 - **The computer that runs `gcal` must stay on.** To use it from a phone, run all of this on a small server that is
   always on, and sign in to Google there.

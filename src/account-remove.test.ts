@@ -6,12 +6,13 @@ import { accountFileFor, checkpointPath, holdLock, releaseLock } from "@wirecat/
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { feedRegistry } from "./feeds.js"
 import { CALENDAR_READ_SCOPE, holdsSignIn } from "./google.js"
+import { EVENTS_SCOPE } from "./grants.js"
 import { IDENTITY } from "./identity.js"
 import { run } from "./program.js"
 
 const realFetch = globalThis.fetch
 const paths = (env: NodeJS.ProcessEnv) => resolvePaths({ appName: IDENTITY.appName, prefix: IDENTITY.envPrefix, env })
-const GRANTED = `openid https://www.googleapis.com/auth/userinfo.email ${CALENDAR_READ_SCOPE}`
+const GRANTED = `openid https://www.googleapis.com/auth/userinfo.email ${CALENDAR_READ_SCOPE} ${EVENTS_SCOPE}`
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } })
 

@@ -51,7 +51,7 @@ for events and meetings in the store.
   `--credential-storage file` in a mode-600 file in the config folder where no keyring works. Passcodes, PINs and the
   query string of a join link are never stored.
 - **Writes:** creating, changing, moving and deleting events (one occurrence, the series or `--following`), and
-  answering an invitation, behind `session start --grant write` and a permission per write (`events.*`). Create,
+  answering an invitation, behind a sign-in that may write (the default; `--access read` leaves it out) and a permission per write (`events.*`). Create,
   update, move and respond are allowed by default and delete asks; mailing attendees, deleting a whole series and a
   rule that ends a series sooner are denied by default. The keys and defaults: `src/config.ts:21-63`; the shared
   defaults come from cli-core's `CALENDAR_WRITE_DEFAULTS`. Read in code; the previews were seen in the 2026-11-02
@@ -130,7 +130,7 @@ for events and meetings in the store.
   given. A space has no title or time, so the ports declare no portable field, only settings, and every create is an
   instant room. The management mounts at program build, before the account is known, so the mounted object forwards
   `create` and `update` to one bound to the profile's Google address in `prepare`. A space write opens no store.
-  `meetings.space.created` is asked only with `--grant write,meetings`; not `meetings.space.settings`, which changes
+  `meetings.space.created` is asked only with write access and `--grant meetings`; not `meetings.space.settings`, which changes
   every call of the account.
 
 ## Open questions for the owner

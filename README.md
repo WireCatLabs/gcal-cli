@@ -70,7 +70,7 @@ How it compares with other calendar tools: [the comparison](https://wirecat.dev/
 ```sh
 npm install -g @wirecat/gcal-cli
 gcal skill install                  # the agent skill, for Claude Code, Codex and Gemini CLI
-gcal personal session start         # sign in to Google in the browser, read-only
+gcal personal session start         # sign in to Google in the browser; --access read for read-only
 gcal personal sync                  # copy your calendars, then only what changed
 gcal personal events list           # your events from today on, earliest first
 ```
@@ -122,7 +122,6 @@ Only the calendars you own sync at first. `gcal personal calendars list` shows t
 
 ```sh
 gcal personal calendars busy person:ana@example.com --duration-minutes 30 --hours 10:00-16:00
-gcal personal session start --grant write                 # sign in again to change events
 gcal personal events create 3 --title "Sync" --start-time 2026-11-20T10:00 --end-time 2026-11-20T10:30 \
   --conference google-meet
 gcal personal events respond event:42 accepted --notify

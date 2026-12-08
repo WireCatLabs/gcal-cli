@@ -5,7 +5,8 @@ the AI agent you already use, such as Claude Code or Codex, a copy of your calen
 no network. The transcripts of your Meet calls stay with you too, after Google deletes them.
 
 Ask "What is on this week, and what clashes?", "When can I meet Ana for 30 minutes?" or "What did we decide on the
-last call with her?". `gcal` asks Google for read-only access, and it changes your calendar only after you allow it.
+last call with her?". `gcal` asks Google to read your calendars and change events (`--access read` for read-only),
+and its permissions decide what an agent may change.
 
 **On this page:**
 
@@ -102,7 +103,7 @@ Google Calendar connector).
 Paste this into your agent:
 
 ```text prompt
-Use gcal CLI. Install it with npm install -g @wirecat/gcal-cli, help me sign in read-only with gcal personal session start, sync, and show what clashes this week.
+Use gcal CLI. Install it with npm install -g @wirecat/gcal-cli, help me sign in with gcal personal session start, sync, and show what clashes this week.
 ```
 
 Or in a terminal:
@@ -110,7 +111,7 @@ Or in a terminal:
 ```sh
 npm install -g @wirecat/gcal-cli
 gcal skill install                  # the agent skill, for Claude Code, Codex and Gemini CLI
-gcal personal session start         # sign in to Google in the browser, read-only
+gcal personal session start         # sign in to Google in the browser; --access read for read-only
 gcal personal sync                  # copy your calendars, then only what changed
 gcal personal events list           # your events from today on
 ```

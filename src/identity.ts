@@ -31,8 +31,8 @@ export const DESKTOP: ManifestIdentity & { hosts: readonly string[] } = {
   tagline: "Google Calendar events, searchable on your computer",
   syncs: "calendar events and Google Meet calls",
   signIn: {
-    gives: "Lets your agent read your Google calendars, and change events when you allow it.",
-    asks: "Google asks you to sign in and allow read-only access to your calendars.",
+    gives: "Lets your agent read your Google calendars and create, change and delete events; read-only is an option.",
+    asks: "Google asks you to sign in and allow reading your calendars and changing their events, or reading only.",
     methods: [
       {
         id: "browser",

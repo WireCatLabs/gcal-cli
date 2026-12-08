@@ -446,12 +446,12 @@ describe("event writes over Google", () => {
     expect(stale.error).toMatchObject({ code: "validation_error", reason: "event.conflict" })
   })
 
-  it("a profile signed in read-only is told to sign in with --grant write", async () => {
+  it("a profile signed in read-only is told to sign in again, which asks for write by default", async () => {
     const { gcal, google } = harness([CALENDAR_READ_SCOPE])
     await gcal("personal", "sync")
     const refused = await gcal(...create, ...at, "--yes")
     expect(refused.error).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
-    expect(refused.error.message).toContain("session start --grant write")
+    expect(refused.error.message).toMatch(/does not run it; to fix: gcal personal session start$/)
     expect(posts(google)).toEqual([])
   })
 

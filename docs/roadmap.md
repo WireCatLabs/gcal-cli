@@ -14,7 +14,7 @@ for something, open an [issue on GitHub](https://github.com/WireCatLabs/gcal-cli
   `search events --backend server` searches Google Calendar itself, and `search all` searches meetings, chats and
   notes together.
 - **Find a time.** `calendars busy` shows when people are taken and the stretches free for all of them.
-- **Change events.** After `session start --grant write`, create, change, move and delete events, repeating ones
+- **Change events.** With a sign-in that may write (the default), create, change, move and delete events, repeating ones
   included: one occurrence, the whole series, or this one and all that follow. Switch an event between timed and
   all-day, answer invitations, add a Meet link, and add an event from a line of text. At a terminal a delete asks
   first.

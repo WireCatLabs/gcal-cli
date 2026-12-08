@@ -352,7 +352,7 @@ describe("writes", () => {
     expect(failure((await gcal(share)).err).code).toBe("confirmation_required")
     const shared = failure((await gcal([...share, "--yes"])).err)
     expect(shared.reason).toBe("oauth.scope-missing")
-    expect(shared.message).toContain("session start --grant sharing")
+    expect(shared.message).toMatch(/to fix: gcal personal session start --grant sharing$/)
     const give = [
       ...["personal", "api", "calendar-calendars-transfer-ownership", "--calendar-id", "team@example.com"],
       "--use-admin-access",
@@ -467,7 +467,7 @@ describe("writes", () => {
     }
   })
 
-  it("refuses every write for want of the write scope, and names session start --grant write", async () => {
+  it("refuses every write for want of the write scope, and names session start for the owner", async () => {
     const { gcal } = harness()
     const fake = google()
     const deleted = await gcal(
@@ -478,7 +478,10 @@ describe("writes", () => {
       fake,
     )
     expect(failure(deleted.err)).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
-    expect(failure(deleted.err).message).toContain("session start --grant write")
+    expect(failure(deleted.err).message).toContain(
+      "leave every box ticked on Google's page; the owner runs the fix (a terminal, or WireCat Desktop); an agent " +
+        "shows this line and does not run it; to fix: gcal personal session start",
+    )
     const called = await gcal(
       [
         ...["personal", "api", "call", "calendar.events.quickAdd", "--params"],
