@@ -3,7 +3,7 @@
   "args": ["../dist/bin/gcal.js"],
   "previous": {
     "entry": "./previous/node_modules/@wirecat/previous-cli/dist/bin/gcal.js",
-    "version": "0.41.1"
+    "version": "0.43.0"
   },
   "canaries": ["wirecat-synthetic-event-canary"],
   "cases": [

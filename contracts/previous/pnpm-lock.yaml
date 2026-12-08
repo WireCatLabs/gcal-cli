@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@wirecat/previous-cli':
-        specifier: npm:@wirecat/gcal-cli@0.41.1
-        version: '@wirecat/gcal-cli@0.41.1(@modelcontextprotocol/server@2.4.0)(liquidjs@10.30.0)'
+        specifier: npm:@wirecat/gcal-cli@0.43.0
+        version: '@wirecat/gcal-cli@0.43.0(@modelcontextprotocol/server@2.4.0)(liquidjs@10.30.0)'
 
 packages:
 
@@ -157,8 +157,8 @@ packages:
   '@wasm-audio-decoders/ogg-vorbis@0.1.20':
     resolution: {integrity: sha512-zaQPasU5usRjUDXtXOHYED5tfkR4QMXd+EH3Nrz1+4+M5pCsdD+s9YxJqb0oqnTyRu/KUujOmu5Z/m/NT47vwg==}
 
-  '@wirecat/cli-base@3.2.1':
-    resolution: {integrity: sha512-t2gPsHsgicQjUxd7t4WI6FszPQsjC6PrBAmjt9AGP8EHe9rwD/t93uFuEA1onm+4cpIokL7EFo2/yie65WjIpg==}
+  '@wirecat/cli-base@3.3.0':
+    resolution: {integrity: sha512-VQx4p9IbBYDdO4xwdgIsueGyQLb0NhGrkzYrhYHlImD5FzRvMnRx858Cn5b8YZ01sQB5Y9V1uP7ctxMfdiwvCQ==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -217,14 +217,14 @@ packages:
   '@wirecat/cli-core-sqlite@1.2.0':
     resolution: {integrity: sha512-Xu8eeuvgjNMsGiJz5V29jmuMkxrEYZQ5gQnf8lHSnqrf/wHSGEhskPSrvT9J293orUM1YSqMsDo56CwYLN0xJg==}
 
-  '@wirecat/cli-core@3.9.0':
-    resolution: {integrity: sha512-2iULr4IbLirfmLPI5VZVMI10cWS3M0TAUH19hr9NXo8AGMNJk5+UvFV2Ol0zQajkCzhYLJjNlN62dEBmReuj5Q==}
+  '@wirecat/cli-core@3.18.0':
+    resolution: {integrity: sha512-AFooP8meVp7frcRwocK4csglmjzd+ni+eyYGpgx7MJW47kwcMxv5beY/YneUVz4Kr7P3j8cBS5uk+Mr+9HAhOQ==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
       '@modelcontextprotocol/server': ^2.4.0
       '@napi-rs/canvas': '>=0.1.69 <2'
-      '@wirecat/cli-base': ^2.0.0 || ^3.0.0
+      '@wirecat/cli-base': ^3.3.0
       commander: ^15.0.0
       liquidjs: ^10.30.0
       mysql2: ^3.24.6
@@ -244,8 +244,8 @@ packages:
       ssh2:
         optional: true
 
-  '@wirecat/gcal-cli@0.41.1':
-    resolution: {integrity: sha512-Pf2JVDXr9/bNvGXXALX7FJ8HSInzWvXBm3+DeG+mwBR0B09AeayjvWE4vfaBLAXzwCnifysGL4M2UqPsKIrU/Q==}
+  '@wirecat/gcal-cli@0.43.0':
+    resolution: {integrity: sha512-JNIKpO4XNSGAwg23W8xx/WPZy5TyiGb59bD6W4hwht5AK7uPCwMzKOSW0jsF/oiQ0Ya/USlsqHPRk5R5VDOnSA==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
 
@@ -304,8 +304,8 @@ packages:
     resolution: {integrity: sha512-z67u4ZhzCL/Tydu1lJARtEZYWbWaN7oYLHbsuzocr6y4N6WZAagG3RQ4FW61V1/0+jImpj293XfrcYnd1qxtPg==}
     engines: {node: '>=22.12.0'}
 
-  cross-spawn@7.1.0:
-    resolution: {integrity: sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==}
+  cross-spawn@7.1.1:
+    resolution: {integrity: sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==}
     engines: {node: '>= 8'}
 
   debug@4.4.3:
@@ -808,12 +808,12 @@ snapshots:
       '@wasm-audio-decoders/common': 9.0.7
       codec-parser: 2.5.0
 
-  '@wirecat/cli-base@3.2.1(commander@15.0.0)':
+  '@wirecat/cli-base@3.3.0(commander@15.0.0)':
     dependencies:
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0)
       cli-table3: 0.6.5
       commander: 15.0.0
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.1
       valibot: 1.5.0
       yaml: 2.9.1
     optionalDependencies:
@@ -848,13 +848,13 @@ snapshots:
       '@wirecat/cli-core-sqlite-linux-x64-musl': 1.2.0
       '@wirecat/cli-core-sqlite-win32-x64': 1.2.0
 
-  '@wirecat/cli-core@3.9.0(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.1(commander@15.0.0))(commander@15.0.0)(liquidjs@10.30.0)':
+  '@wirecat/cli-core@3.18.0(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.3.0(commander@15.0.0))(commander@15.0.0)(liquidjs@10.30.0)':
     dependencies:
       '@bomb.sh/tab': 0.0.22(commander@15.0.0)
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0)
       '@wasm-audio-decoders/flac': 0.2.11
       '@wasm-audio-decoders/ogg-vorbis': 0.1.20
-      '@wirecat/cli-base': 3.2.1(commander@15.0.0)
+      '@wirecat/cli-base': 3.3.0(commander@15.0.0)
       '@wirecat/cli-core-sqlite': 1.2.0
       '@xmldom/xmldom': 0.9.12
       chardet: 2.2.0
@@ -891,10 +891,10 @@ snapshots:
       - supports-color
       - typescript
 
-  '@wirecat/gcal-cli@0.41.1(@modelcontextprotocol/server@2.4.0)(liquidjs@10.30.0)':
+  '@wirecat/gcal-cli@0.43.0(@modelcontextprotocol/server@2.4.0)(liquidjs@10.30.0)':
     dependencies:
-      '@wirecat/cli-base': 3.2.1(commander@15.0.0)
-      '@wirecat/cli-core': 3.9.0(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.1(commander@15.0.0))(commander@15.0.0)(liquidjs@10.30.0)
+      '@wirecat/cli-base': 3.3.0(commander@15.0.0)
+      '@wirecat/cli-core': 3.18.0(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.3.0(commander@15.0.0))(commander@15.0.0)(liquidjs@10.30.0)
       commander: 15.0.0
       valibot: 1.5.0
     transitivePeerDependencies:
@@ -951,7 +951,7 @@ snapshots:
 
   commander@15.0.0: {}
 
-  cross-spawn@7.1.0:
+  cross-spawn@7.1.1:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
