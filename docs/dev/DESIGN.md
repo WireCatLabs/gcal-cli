@@ -129,10 +129,23 @@ for events and meetings in the store.
   `api.calendar.acl.*` and `sharing.notify` are gone too. `--grant sharing` is refused with words that say it was
   removed (`REMOVED_GRANTS` in `src/grants.ts`). A sign-in that still holds `calendar.acls` keeps working, and gcal
   never uses it. The next `session start` drops it. A saved `permissions.sharing.notify` or
-  `permissions.api.calendar.acl*` key is left out of the settings, and every command warns once per key with the
-  `config unset` that removes it (`RETIRED_PERMISSION_KEYS` in `src/config.ts`). The owner, the same day: 0.46.0's
-  docs told owners to save these keys, so refusing every command over them broke owners who followed our own docs.
-  This narrows WC-CMD-8, which refuses a moved key, to these keys alone. `config set` and a typo are still refused.
+  `permissions.api.calendar.acl*` key is unknown now, so cli-core refuses every command until the owner runs the
+  `config unset` it names (WC-CMD-8). Replaced before release by the next decision.
+- **Free/busy sharing only (owner, 2026-12-09, the same evening):** the owner meant "never share my events' titles",
+  not "never share". `calendar.acls` is back in the default write sign-in as the `sharing` grant, out of
+  `--access read`. `calendars people list|add|remove` is the only way to it, and `add` creates Google's
+  `freeBusyReader` role alone (`src/sharing.ts`): Google has no narrower scope, so the limit is in code. A person who
+  already has another role is refused by `add` and `remove` (`sharing.other-role`), so gcal never lowers or raises a
+  share made in Google Calendar. The acl methods are generated apart into `src/generated/sharing/`, as Meet's are, so
+  `api`, `api call` and their keys still have none. `add` and `remove` default to `deny`, as `events.notify` does,
+  because another person sees the result (NEED-3028, answer A: denied, with the exact line to allow). The names use
+  the vocabulary's `add` and `remove` under a `people` resource: `share` is not a cli-base verb (WC-CMD-2). The
+  `<calendar>` is Google's id, since cli-core does not export the resolver `calendars sync` uses. The keys of the
+  previous decisions (`permissions.sharing.notify`, `permissions.api.calendar.acl*`) no longer stop gcal: they are
+  left out of the settings, and every command warns once per key with the `config unset` that removes it
+  (`RETIRED_PERMISSION_KEYS` in `src/config.ts`). 0.46.0's docs told owners to save them, so refusing every command
+  over them broke owners who followed our own docs. This narrows WC-CMD-8 to these keys alone. `config set` and a
+  typo are still refused, and a test keeps every retired key out of the keys a command checks.
 - **Meet sign-in:** the default sign-in and `--access read --grant meetings` add `meetings.space.readonly`.
   `meetings sync` without the grant is refused before the store opens and before any request (`oauth.scope-missing`,
   grant `meetings`); `list` and `show` answer the store alone, save no Google Meet account, and add a `missing` line with the command that adds the grant. A new sign-in replaces every scope

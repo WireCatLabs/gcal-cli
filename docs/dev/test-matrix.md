@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**253 ✅ · 344 ⛔ · 0 ❌** — 122 commands, 475 options.
+**256 ✅ · 344 ⛔ · 0 ❌** — 125 commands, 475 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -38,6 +38,9 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `calendars busy` |  | ✅ |  |
 | `calendars busy` | `--duration-minutes` | ✅ |  |
 | `calendars busy` | `--hours` | ✅ |  |
+| `calendars people list` |  | ✅ |  |
+| `calendars people add` |  | ✅ |  |
+| `calendars people remove` |  | ✅ |  |
 | `sync` |  | ✅ |  |
 | `sync` | `--rescan` | ✅ |  |
 | `sync` | `--allow-deletions` | ✅ |  |

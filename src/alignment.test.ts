@@ -25,8 +25,8 @@ const methodsOf = (resource: Resource): Method[] => [
   ...Object.values(resource.resources ?? {}).flatMap(methodsOf),
 ]
 
-// Push notifications need a public HTTPS address, which a CLI on a laptop has none of. Sharing a calendar could leak
-// private events, so gcal offers none of the acl methods.
+// Push notifications need a public HTTPS address, which a CLI on a laptop has none of. The acl methods can grant any
+// role, so `api` offers none of them; `calendars people` shares free/busy only.
 const OFFERED = methodsOf(discovery).filter(({ id }) => !/\.watch$|^calendar\.channels\.|^calendar\.acl\./u.test(id))
 
 const flagOf = (name: string) => `--${name.replace(/[A-Z]+/gu, (upper) => `-${upper.toLowerCase()}`)}`

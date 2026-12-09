@@ -164,6 +164,48 @@
     },
     {
       "path": [
+        "calendars",
+        "people",
+        "list"
+      ],
+      "summary": "list who can see this calendar and how much, as Google has it",
+      "effects": {
+        "remote": "read",
+        "local": "read"
+      },
+      "permission": "calendars.people.list",
+      "entity": "calendar_access"
+    },
+    {
+      "path": [
+        "calendars",
+        "people",
+        "add"
+      ],
+      "summary": "share this calendar's free/busy times with a person, never its events' details",
+      "effects": {
+        "remote": "write",
+        "local": "write"
+      },
+      "permission": "calendars.people.add",
+      "entity": "calendar_access"
+    },
+    {
+      "path": [
+        "calendars",
+        "people",
+        "remove"
+      ],
+      "summary": "stop sharing this calendar's free/busy times with a person",
+      "effects": {
+        "remote": "write",
+        "local": "write"
+      },
+      "permission": "calendars.people.remove",
+      "entity": "calendar_access"
+    },
+    {
+      "path": [
         "sync"
       ],
       "summary": "bring the synced calendars up to date: what changed since the last sync, or…",
@@ -1508,6 +1550,12 @@
         "unknown"
       ]
     },
+    "calendar_access": {
+      "fields": [
+        "role",
+        "type"
+      ]
+    },
     "store_table": {
       "fields": [
         "name",
@@ -1697,8 +1745,8 @@
       "start"
     ],
     "signIn": {
-      "gives": "Lets your agent read your Google calendars, create, change and delete events, and read and make Google Meet calls; read-only is an option.",
-      "asks": "Google asks you to sign in and allow reading your calendars, changing their events and Google Meet, or reading your calendars only.",
+      "gives": "Lets your agent read your Google calendars, create, change and delete events, share a calendar's free/busy times, and read and make Google Meet calls; read-only is an option.",
+      "asks": "Google asks you to sign in and allow reading your calendars, changing their events, sharing them and Google Meet, or reading your calendars only.",
       "methods": [
         {
           "id": "browser",

@@ -108,7 +108,8 @@ const warnRetiredKeys = (program: Command) =>
     for (const { key, fix } of issues) {
       if (!key?.startsWith("permissions.") || !RETIRED_PERMISSION_KEYS.has(key.slice("permissions.".length))) continue
       outputFor(action).renderer.warn(
-        `${key} is ignored, since gcal no longer shares calendars${fix ? `. Remove it with \`${fix}\`` : ""}`,
+        `${key} is ignored: gcal now shares free/busy times only, through calendars people add and remove, whose ` +
+          `keys are permissions.calendars.people.add and .remove${fix ? `. Remove it with \`${fix}\`` : ""}`,
       )
     }
   })

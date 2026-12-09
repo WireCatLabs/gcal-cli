@@ -60,6 +60,11 @@ const WRITE_COMMANDS: Record<string, CalendarWrite> = {
   "events move": "move",
 }
 
+export const SHARING_DEFAULTS: Readonly<Record<string, Level>> = {
+  "calendars.people.add": "deny",
+  "calendars.people.remove": "deny",
+}
+
 export const permissions = commandPermissions({
   keyOf,
   // A preview shows the api.* keys the write checks too; `create --text` checks quickAdd's, which a path cannot tell.
@@ -77,13 +82,16 @@ export const permissions = commandPermissions({
         .map((operation) => [apiKey(operation.id), apiDefault(operation)]),
     ),
     ...CALENDAR_WRITE_DEFAULTS,
+    // Sharing reaches another person, so it waits for the owner's line, as mailing attendees does (NEED-3028).
+    ...SHARING_DEFAULTS,
   },
 })
 
 /**
- * The sharing keys of 0.46.0, whose docs told owners to save them. Calendar sharing is gone (DESIGN.md), and refusing
- * every command over a key our own docs suggested broke those owners, so gcal leaves them out and warns instead of
- * refusing them as unknown (WC-CMD-8 narrowed by the owner, 2026-12-09). `config set` still refuses them.
+ * The sharing keys of 0.46.0, whose docs told owners to save them. Sharing is now `calendars people add` and
+ * `remove`, with keys of their own, and refusing every command over a key our own docs suggested broke those owners,
+ * so gcal leaves these out and warns instead of refusing them as unknown (WC-CMD-8 narrowed by the owner,
+ * 2026-12-09). `config set` still refuses them.
  */
 export const RETIRED_PERMISSION_KEYS: ReadonlySet<string> = new Set([
   "sharing",

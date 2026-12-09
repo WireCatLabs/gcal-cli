@@ -54,8 +54,9 @@ Add `--json` and read stdout; an error is JSON on stderr with a `code` and `reas
 - With attendees other than the owner, pass `--no-notify` unless the owner asked you to mail them.
 - `--series` and `--following` change every occurrence or every later one: only when the owner said so.
 - A delete asks at a terminal but runs over MCP without a question.
-- gcal cannot share a calendar. `people link`, reminder timers, feeds and `events.remind.hook` are the owner's: show the
-  command instead of running it.
+- `calendars people add|remove` shares free/busy times only and is denied until the owner allows it: show the owner
+  the line the refusal names, never run it. `people link`, reminder timers, feeds and `events.remind.hook` are the
+  owner's: show the command instead of running it.
 - Conference links come without passcodes, PINs or access codes; do not ask the owner for them.
 
 ## Common mistakes

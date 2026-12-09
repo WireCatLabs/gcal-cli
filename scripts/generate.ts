@@ -35,6 +35,24 @@ const { model, metadata, services } = adaptDiscovery(
     },
   },
 )
+/**
+ * Sharing is generated apart, as Meet is, so no acl method returns to `gcal api` or its permission keys: the
+ * `calendars share` commands are the only way in, and they grant free/busy alone.
+ */
+type Discovery = { resources: { acl: { methods: Record<string, unknown> } }; schemas: Record<string, unknown> }
+const { acl } = (calendar as Discovery).resources
+const sharingModel = adaptDiscovery(
+  {
+    calendar: {
+      ...(calendar as Discovery),
+      resources: {
+        acl: { methods: { list: acl.methods.list, insert: acl.methods.insert, delete: acl.methods.delete } },
+      },
+      schemas: { Acl: (calendar as Discovery).schemas.Acl, AclRule: (calendar as Discovery).schemas.AclRule },
+    },
+  },
+  { sourceRevision: "spec/google/provenance.json" },
+)
 const unread = "gcal reads a call through the list methods, which return every field the get would"
 const members = "meeting space members are not part of the meetings commands"
 type Method = { path: string; flatPath?: string; parameters?: Record<string, unknown>; parameterOrder?: string[] }
@@ -159,6 +177,22 @@ artifacts.push(
     content: `export const metadata = ${JSON.stringify({ ...meetModel.metadata, services: meetModel.services }, null, 2)}\n`,
   },
 )
+const sharingBanner = ["Source: spec/google/calendar.json (acl), verified by provenance.json", "Run: pnpm generate"]
+artifacts.push(
+  ...generate(
+    sharingModel.model,
+    [
+      typesGenerator({ path: "src/generated/sharing/types.ts" }),
+      valibotGenerator({ path: "src/generated/sharing/schemas.ts", typesImport: "./types.js" }),
+      manifestGenerator({ path: "src/generated/sharing/manifest.ts" }),
+    ],
+    { banner: sharingBanner },
+  ),
+  {
+    path: "src/generated/sharing/metadata.ts",
+    content: `export const metadata = ${JSON.stringify({ ...sharingModel.metadata, services: sharingModel.services }, null, 2)}\n`,
+  },
+)
 const format = (path: string, content: string) =>
   path.endsWith(".ts")
     ? execFileSync(
@@ -173,5 +207,5 @@ if (process.argv.includes("--check") && stale.length) {
   process.exitCode = 1
 }
 process.stderr.write(
-  `${model.operations.length + meetModel.model.operations.length} operations generated from a verified offline snapshot\n`,
+  `${model.operations.length + meetModel.model.operations.length + sharingModel.model.operations.length} operations generated from a verified offline snapshot\n`,
 )

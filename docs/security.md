@@ -14,9 +14,12 @@ prints what it asks for. The table is in [sign in to Google](usage.md#sign-in-to
 Google Meet participant names and transcripts are written by other people. `gcal` marks them untrusted for an agent,
 and keeps the Drive files Google made by their id only: it never downloads them.
 
-`gcal` never asks Google to see or change who can see a calendar (`calendar.acls`), and has no command that shares
-one. A private event cannot leak through a calendar shared by mistake, by you or by an agent. A sign-in made with an
-older `gcal` that still holds that access keeps working, and `gcal` never uses it.
+`gcal` shares a calendar's free/busy times only. `calendars people add` gives a person Google's `freeBusyReader`
+role, which shows when you are busy and never what an event is. No `gcal` command gives more, and `add` and `remove`
+refuse a person who already has another role, so a share made in Google Calendar stays as it is. Google's
+`calendar.acls` permission could grant any role, so the limit is in `gcal`'s code, and the raw `api` has no sharing
+method. Both commands are `deny` until you allow them, because another person sees the result: the refusal names the
+`config set` line, which you run yourself.
 
 Giving a calendar to another account and deleting a whole calendar are `deny` until you allow them. Giving one away
 also works only for a Google Workspace administrator, and only when the sign-in has a permission `gcal` does not ask
