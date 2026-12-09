@@ -2,6 +2,20 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
+## 0.45.0 — 09.12.2026
+
+### Added
+
+- **`gcal <profile> session status` shows `access` without `--check`.** `access.provider` (`read-write`, `read` or
+  `unknown`) comes from the scopes saved on this computer, and `access.wirecat` from the write switches, so no call
+  to Google is needed to know whether a sign-in can change events. Before, only `--check` gave it, and `--check`
+  fails on an expired sign-in, the usual reason to sign in again. drive's `session status` already answers this way.
+
+### Fixed
+
+- **`serve` no longer keeps one CPU core busy.** Its upkeep rescanned every source's words for typo correction again
+  and again on a large store; it now resumes where it stopped. Built on @wirecat/cli-core 3.19.2 (was 3.19.0).
+
 ## 0.44.0 — 09.12.2026
 
 ### Changed — may break callers
