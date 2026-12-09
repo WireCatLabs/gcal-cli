@@ -67,8 +67,11 @@ How it compares with other calendar tools: [the comparison](https://wirecat.dev/
 
 ## Quick start
 
+In [WireCat Desktop](https://wirecat.dev/en/download), add Google Calendar from the tool list and choose your Google
+account on the page it opens. Or in a terminal:
+
 ```sh
-npm install -g @wirecat/gcal-cli
+pnpm add -g @wirecat/gcal-cli   # or: npm install -g @wirecat/gcal-cli
 gcal skill install                  # the agent skill, for Claude Code, Codex and Gemini CLI
 gcal personal session start         # sign in to Google in the browser; --access read for read-only
 gcal personal sync                  # copy your calendars, then only what changed
@@ -80,7 +83,7 @@ later. Every `gcal` package carries WireCat's own Google app, so you need no Goo
 the sign-in with it. Then [make your own Google app](https://wirecat.dev/en/docs/gcal/installation) and add
 `--client-file ~/client_secret.json` to `session start`.
 
-You need Node.js 22.16+ or 24+, or Bun. Try it without installing: `npx @wirecat/gcal-cli --help`.
+You need Node.js 22.16 or a later 22.x, or Node.js 24 or later. Bun works too. Try it without installing: `npx @wirecat/gcal-cli --help`.
 
 More: [installation](https://wirecat.dev/en/docs/gcal/installation)
 
