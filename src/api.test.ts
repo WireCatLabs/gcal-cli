@@ -404,22 +404,52 @@ describe("writes", () => {
     expect(fake.fetch).not.toHaveBeenCalled()
   })
 
-  it.each([["api.calendar.acl"], ["sharing.notify"]])(
-    "a saved %s from an older gcal names the unset that removes it",
-    async (key) => {
-      const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
-      const config = { profiles: { personal: { permissions: { [key]: "deny" } } } }
+  describe("a sharing key saved from 0.46.0's docs", () => {
+    const saved = (env: NodeJS.ProcessEnv, config: unknown) =>
       writeFileSync(join(env.WCGCAL_CONFIG_DIR ?? "", "config.json"), JSON.stringify(config))
+    const list = ["personal", "api", "calendar-events-list", "--calendar-id", "primary", "--json"]
+
+    it.each([["api.calendar.acl"], ["api.calendar.acl.insert"], ["sharing.notify"]])(
+      "%s is ignored with a warning that names the unset",
+      async (key) => {
+        const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+        saved(env, { profiles: { personal: { permissions: { [key]: "deny" } } } })
+        const fake = google()
+        const listed = await gcal(list, fake)
+        expect(listed.code).toBe(0)
+        expect(fake.fetch).toHaveBeenCalled()
+        expect(listed.err).toContain(`permissions.${key} is ignored`)
+        expect(listed.err).toContain(`gcal personal config unset permissions.${key}`)
+      },
+    )
+
+    it("is ignored under defaults too, and the warning names --defaults", async () => {
+      const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+      saved(env, { defaults: { permissions: { "sharing.notify": "deny" } } })
+      const listed = await gcal(list, google())
+      expect(listed.code).toBe(0)
+      expect(listed.err).toContain("gcal config unset --defaults permissions.sharing.notify")
+    })
+
+    it("still refuses a typo and a new config set of a sharing key", async () => {
+      const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+      saved(env, { profiles: { personal: { permissions: { "sharing.notfy": "deny" } } } })
       const fake = google()
-      const refused = await gcal(
-        ["personal", "api", "calendar-events-list", "--calendar-id", "primary", "--json"],
-        fake,
-      )
-      expect(refused.code).not.toBe(0)
-      expect(refused.err).toContain(`gcal personal config unset permissions.${key}`)
+      expect((await gcal(list, fake)).code).not.toBe(0)
       expect(fake.fetch).not.toHaveBeenCalled()
-    },
-  )
+      saved(env, {})
+      expect((await gcal(["personal", "config", "set", "permissions.sharing.notify", "deny"])).code).not.toBe(0)
+    })
+
+    it("goes away after the unset the warning names", async () => {
+      const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+      saved(env, { profiles: { personal: { permissions: { "sharing.notify": "deny" } } } })
+      const unset = await gcal(["personal", "config", "unset", "permissions.sharing.notify"])
+      expect(unset.code).toBe(0)
+      expect(unset.err).not.toContain("is ignored")
+      expect((await gcal(list, google())).err).not.toContain("is ignored")
+    })
+  })
 
   it("takes config set permissions.api deny, and then refuses api call and every generated method", async () => {
     const { gcal } = harness()

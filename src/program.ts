@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import type { KeyringStore } from "@wirecat/cli-base"
-import { resolvePaths } from "@wirecat/cli-base"
+import { isCliError, resolvePaths } from "@wirecat/cli-base"
 import {
   addStoreMaintenanceCommands,
   appMcpCommand,
@@ -16,6 +16,7 @@ import {
   run as runShared,
   runsCommand,
   skillCommand,
+  unknownPermissionIssues,
   upgradeCommand,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
@@ -27,7 +28,7 @@ import { meetingsMount } from "./commands/meetings.js"
 import { modelsCommand } from "./commands/models.js"
 import { scheduleCommand } from "./commands/schedule.js"
 import { sessionCommand } from "./commands/session.js"
-import { configuration, OWNER_ONLY_SETTINGS } from "./config.js"
+import { configuration, OWNER_ONLY_SETTINGS, permissions, RETIRED_PERMISSION_KEYS, savedSettings } from "./config.js"
 import { FIRST_SCREEN, guide, placeInSections } from "./first-screen.js"
 import { holdsSignIn, moveOldSignInFile } from "./google.js"
 import { IDENTITY, PACKAGE, SKILL } from "./identity.js"
@@ -90,6 +91,28 @@ const readOnlyFlag = (program: Command) =>
 const moveSignInFile = (program: Command) =>
   program.hook("preAction", () => moveOldSignInFile(environmentOf(program).env ?? process.env))
 
+/** One line per retired key still saved, naming the unset that removes it; `config` itself is how the owner does that. */
+const warnRetiredKeys = (program: Command) =>
+  program.hook("preAction", (_root, action) => {
+    if (action.parent?.name() === "config") return
+    const env = environmentOf(program).env ?? process.env
+    let settings: ReturnType<typeof savedSettings>
+    try {
+      settings = savedSettings({}, { env, needsProfile: false, readOnly: true, withIssues: true })
+    } catch (error) {
+      // Settings that cannot be read are the command's to refuse or, for doctor, to report.
+      if (isCliError(error)) return
+      throw error
+    }
+    const issues = unknownPermissionIssues(action, settings, IDENTITY.command, permissions)
+    for (const { key, fix } of issues) {
+      if (!key?.startsWith("permissions.") || !RETIRED_PERMISSION_KEYS.has(key.slice("permissions.".length))) continue
+      outputFor(action).renderer.warn(
+        `${key} is ignored, since gcal no longer shares calendars${fix ? `. Remove it with \`${fix}\`` : ""}`,
+      )
+    }
+  })
+
 /** cli-core's calendar store group has only `status`; `search all` names `store migrate` for rows not indexed yet. */
 const storeMaintenance = (program: Command) => {
   const store = program.commands.find((command) => command.name() === "store")
@@ -106,6 +129,7 @@ export const definition = (): ProgramDefinition => {
       placeInSections(program)
       readOnlyFlag(program)
       moveSignInFile(program)
+      warnRetiredKeys(program)
       meetings.configure(program)
     },
     prepare: meetings.prepare,

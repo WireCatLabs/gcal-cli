@@ -6,6 +6,7 @@ import {
   commandPathKey,
   commandPermissions,
   type Level,
+  type Settings,
   settingsFor,
 } from "@wirecat/cli-core"
 import * as v from "valibot"
@@ -79,11 +80,46 @@ export const permissions = commandPermissions({
   },
 })
 
-export const configuration: Configuration = settingsFor(IDENTITY, {
+/**
+ * The sharing keys of 0.46.0, whose docs told owners to save them. Calendar sharing is gone (DESIGN.md), and refusing
+ * every command over a key our own docs suggested broke those owners, so gcal leaves them out and warns instead of
+ * refusing them as unknown (WC-CMD-8 narrowed by the owner, 2026-12-09). `config set` still refuses them.
+ */
+export const RETIRED_PERMISSION_KEYS: ReadonlySet<string> = new Set([
+  "sharing",
+  "sharing.notify",
+  "api.calendar.acl",
+  ...["insert", "patch", "update", "delete", "get", "list"].map((method) => `api.calendar.acl.${method}`),
+])
+
+const shared = settingsFor(IDENTITY, {
   permissions,
   // Only the id: the secret comes from WCGCAL_GOOGLE_CLIENT_SECRET, as cli-core's oauthApp reads it.
   profile: { google_client_id: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))) },
 })
+
+const current = (keys: Readonly<Record<string, unknown>>) =>
+  Object.fromEntries(Object.entries(keys).filter(([key]) => !RETIRED_PERMISSION_KEYS.has(key)))
+
+const withoutRetiredKeys = <S extends Pick<Settings, "permissions" | "permissionSources" | "savedPermissions">>(
+  settings: S,
+): S => ({
+  ...settings,
+  permissions: current(settings.permissions),
+  permissionSources: current(settings.permissionSources),
+  ...(settings.savedPermissions
+    ? { savedPermissions: settings.savedPermissions.filter(({ key }) => !RETIRED_PERMISSION_KEYS.has(key)) }
+    : {}),
+})
+
+/** cli-core's settings as written, retired keys included, for the warning that names them. */
+export const savedSettings = shared.resolveSettings
+
+export const configuration: Configuration = {
+  ...shared,
+  resolveSettings: ((flags, options) =>
+    withoutRetiredKeys(shared.resolveSettings(flags, options))) as Configuration["resolveSettings"],
+}
 
 /** Settings only the owner changes, at a terminal: which Google app a sign-in trusts. */
 export const OWNER_ONLY_SETTINGS = { settings: ["google_client_id"] }

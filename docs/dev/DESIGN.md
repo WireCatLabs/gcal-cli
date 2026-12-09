@@ -129,8 +129,10 @@ for events and meetings in the store.
   `api.calendar.acl.*` and `sharing.notify` are gone too. `--grant sharing` is refused with words that say it was
   removed (`REMOVED_GRANTS` in `src/grants.ts`). A sign-in that still holds `calendar.acls` keeps working, and gcal
   never uses it. The next `session start` drops it. A saved `permissions.sharing.notify` or
-  `permissions.api.calendar.acl*` key is unknown now, so cli-core refuses every command until the owner runs the
-  `config unset` it names (WC-CMD-8).
+  `permissions.api.calendar.acl*` key is left out of the settings, and every command warns once per key with the
+  `config unset` that removes it (`RETIRED_PERMISSION_KEYS` in `src/config.ts`). The owner, the same day: 0.46.0's
+  docs told owners to save these keys, so refusing every command over them broke owners who followed our own docs.
+  This narrows WC-CMD-8, which refuses a moved key, to these keys alone. `config set` and a typo are still refused.
 - **Meet sign-in:** the default sign-in and `--access read --grant meetings` add `meetings.space.readonly`.
   `meetings sync` without the grant is refused before the store opens and before any request (`oauth.scope-missing`,
   grant `meetings`); `list` and `show` answer the store alone, save no Google Meet account, and add a `missing` line with the command that adds the grant. A new sign-in replaces every scope

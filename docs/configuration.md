@@ -108,8 +108,8 @@ A few calls need one more key:
   reads the event from Google first to find out.
 
 `gcal` has no key for sharing a calendar, because it has no command that shares one. A `permissions.sharing.notify`
-or `permissions.api.calendar.acl` key saved by an older `gcal` stops every command until you remove it: the refusal
-names the `config unset` line to run.
+or `permissions.api.calendar.acl` key saved by an older `gcal` does nothing. Each command prints a warning that
+names the `config unset` line that removes it, for example `gcal personal config unset permissions.sharing.notify`.
 
 These defaults only become stricter against a broader key: `permissions.api allow` keeps both the question and the
 `deny`. To change one, set that method's own key, such as `permissions.api.calendar.calendars.clear ask`. A key that
