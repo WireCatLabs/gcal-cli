@@ -1050,10 +1050,11 @@ describe("the events command keys hold on api calls", () => {
         }
       const deleted = await tool("gcal_write", "api calendar-events-delete", { calendar_id: "primary", event_id: "e1" })
       expect(deleted.isError).toBe(true)
-      expect(JSON.parse(deleted.content[0]?.text ?? "").error.details).toEqual({ permission: "events.delete" })
+      // cli-core may refuse before the run and add `sent: false`, so only the key is compared.
+      expect(JSON.parse(deleted.content[0]?.text ?? "").error.details).toMatchObject({ permission: "events.delete" })
       const listed = await tool("gcal_read", "api calendar-events-list", { calendar_id: "primary" })
       expect(listed.isError).toBe(true)
-      expect(JSON.parse(listed.content[0]?.text ?? "").error.details).toEqual({ permission: "events.list" })
+      expect(JSON.parse(listed.content[0]?.text ?? "").error.details).toMatchObject({ permission: "events.list" })
       expect(fake.fetch).not.toHaveBeenCalled()
     } finally {
       await client.close()
