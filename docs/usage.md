@@ -646,11 +646,15 @@ gcal personal config set permissions.calendars.people.remove allow
 gcal personal calendars people remove primary ana@example.com
 ```
 
-- `<calendar>` is Google's id: `primary` for your own calendar, or the id `calendars list` shows for another one.
+- `<calendar>` is Google's id: `primary` for your own calendar, or the `external_id` that `calendars list --json`
+  prints for another one. gcal's own number from that list is refused with a line that says so.
 - `gcal` never gives more than free/busy. A person who already has another role, such as `reader` or `writer`, is
   refused by `add` and by `remove`, and keeps that role: change it in Google Calendar's sharing settings.
 - `add` and `remove` are `deny` by default, for you and for an agent, because another person sees the result. The
-  refusal names the `config set` line; set the level to `ask` instead of `allow` to confirm each share in a terminal.
+  refusal names the `config set` line. `ask` instead of `allow` asks you before each share in a terminal, but an agent
+  over MCP, or a command with `--yes`, then shares without a question. To confirm your own shares and keep agents out,
+  set `ask` and start the agent's server with
+  `gcal personal mcp serve --permission calendars.people.add=deny --permission calendars.people.remove=deny`.
 - Sharing needs the default sign-in. After `--access read`, or if you unticked sharing on Google's page, the commands
   answer with the `session start` line that adds it.
 

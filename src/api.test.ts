@@ -503,6 +503,49 @@ describe("writes", () => {
       expect(sent?.url.pathname).toBe("/calendar/v3/calendars/primary/acl/user%3Aanna%40example.com")
     })
 
+    it("at ask, shares only after the owner says yes at a terminal", async () => {
+      const { gcal, asked } = harness(["openid", "email", ...SHARING])
+      await gcal(["personal", "config", "set", "permissions.calendars.people.add", "ask"])
+      const declined = sharingGoogle([])
+      const typed = add.filter((word) => word !== "--json")
+      expect((await gcal(typed, declined, "n")).code).not.toBe(0)
+      expect(declined.requests.filter(({ method }) => method === "POST")).toEqual([])
+      const agreed = sharingGoogle([])
+      expect((await gcal(typed, agreed, "y")).code).toBe(0)
+      expect(agreed.requests.filter(({ method }) => method === "POST")).toHaveLength(1)
+      expect(asked).toHaveLength(2)
+    })
+
+    it.each([
+      ["by default", undefined, []],
+      ["at ask, with the server's --permission deny", "ask", ["--permission", "calendars.people.add=deny"]],
+    ])("refuses an agent over MCP %s, before Google is asked", async (_when, level, flags) => {
+      const { gcal, env, keyring } = harness(["openid", "email", ...SHARING])
+      if (level) await gcal(["personal", "config", "set", "permissions.calendars.people.add", level])
+      const fake = sharingGoogle([])
+      const { client } = await mcpClient({ env, keyring, fetch: fake.fetch }, flags)
+      try {
+        const refused = (await client.callTool({
+          name: "gcal_write",
+          arguments: { command: "calendars people add", arguments: { calendar: "primary", email: "anna@example.com" } },
+        })) as { isError?: boolean; content: { text: string }[] }
+        expect(refused.isError).toBe(true)
+        expect(refused.content[0]?.text).toContain("permission_error")
+        expect(fake.fetch).not.toHaveBeenCalled()
+      } finally {
+        await client.close()
+      }
+    })
+
+    it("refuses gcal's own calendar number and names Google's id to pass", async () => {
+      const { gcal } = harness(["openid", "email", ...SHARING])
+      const fake = sharingGoogle([])
+      const refused = failure((await gcal(["personal", "calendars", "people", "list", "3", "--json"], fake)).err)
+      expect(refused).toMatchObject({ code: "validation_error", reason: "sharing.store-calendar" })
+      expect(refused.message).toContain("external_id")
+      expect(fake.fetch).not.toHaveBeenCalled()
+    })
+
     it("lists who can see a calendar, filtered by role", async () => {
       const { gcal } = harness(["openid", "email", ...SHARING])
       const fake = sharingGoogle([rule("me@example.com", "owner"), rule("anna@example.com", "freeBusyReader")])

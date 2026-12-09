@@ -37,6 +37,20 @@ export const emailOf = (text: string): string => {
   return email
 }
 
+/**
+ * `calendars list` prints gcal's own number before Google's id. Google would answer a number with not found, so gcal
+ * names the field to use instead until cli-core exports the resolver `calendars sync` uses.
+ */
+export const calendarIdOf = (text: string): string => {
+  if (!/^\d+$/u.test(text.trim())) return text.trim()
+  throw new CliError(
+    "validation_error",
+    `${text} is gcal's own number for the calendar; pass Google's id instead: primary, or the calendar's external_id ` +
+      "from calendars list --json",
+    { reason: "sharing.store-calendar" },
+  )
+}
+
 /** One person's access, as gcal shows it: a group or a domain keeps its own type. */
 export interface Access {
   type: string

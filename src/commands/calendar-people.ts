@@ -20,11 +20,11 @@ import { Command } from "commander"
 import * as v from "valibot"
 import { configuration } from "../config.js"
 import { IDENTITY } from "../identity.js"
-import type { Access } from "../sharing.js"
+import { type Access, calendarIdOf, emailOf } from "../sharing.js"
 import type { GcalEnvironment } from "./session.js"
 import { inWords, signInWords, wordedApi } from "./words.js"
 
-const CALENDAR = "Google's id of the calendar: primary for your own, or an id calendars list shows"
+const CALENDAR = "Google's id of the calendar: primary for your own, or the external_id calendars list prints"
 const EMAIL = "the person's email address"
 
 const ACCESS = v.strictObject({ type: v.string(), who: v.nullable(v.string()), role: v.string() })
@@ -75,7 +75,8 @@ const listCommand = () =>
       ACCESS,
     ),
     ACCESS_QUERY,
-  ).action(async (calendar: string, words: string[], _opts, command: Command) => {
+  ).action(async (ref: string, words: string[], _opts, command: Command) => {
+    const calendar = calendarIdOf(ref)
     const terms = [...queryTerms(words, ACCESS_QUERY, "calendars people list")]
     const found = await inCommandRun(command, async () =>
       (await openSharing(command, "calendar.acl.list")).list(calendar),
@@ -100,8 +101,8 @@ const writeCommand = ([verb, method, description]: (typeof WRITES)[number]) =>
     ),
     "calendar_access",
     CHANGE,
-  ).action(async (calendar: string, address: string, _opts, command: Command) => {
-    const { emailOf } = await import("../sharing.js")
+  ).action(async (ref: string, address: string, _opts, command: Command) => {
+    const calendar = calendarIdOf(ref)
     const email = emailOf(address)
     const sharing = await openSharing(command, method)
     await askBeforeWrite(command)

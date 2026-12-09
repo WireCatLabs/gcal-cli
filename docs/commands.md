@@ -271,7 +271,7 @@ gcal calendars people list <calendar> [query]
 
 | Argument | | What it is |
 |---|---|---|
-| `calendar` | required | Google's id of the calendar: primary for your own, or an id calendars list shows. |
+| `calendar` | required | Google's id of the calendar: primary for your own, or the external_id calendars list prints. |
 | `query` | optional | field:value terms that narrow the list — the fields are below. |
 
 **Returns:** calendar access — type, who, role; every field: gcal commands info calendars people list
@@ -290,7 +290,7 @@ gcal calendars people add <calendar> <email>
 
 | Argument | | What it is |
 |---|---|---|
-| `calendar` | required | Google's id of the calendar: primary for your own, or an id calendars list shows. |
+| `calendar` | required | Google's id of the calendar: primary for your own, or the external_id calendars list prints. |
 | `email` | required | the person's email address. |
 
 **Returns:** calendar access — type, who, role, calendar, changed; every field: gcal commands info calendars people add
@@ -309,7 +309,7 @@ gcal calendars people remove <calendar> <email>
 
 | Argument | | What it is |
 |---|---|---|
-| `calendar` | required | Google's id of the calendar: primary for your own, or an id calendars list shows. |
+| `calendar` | required | Google's id of the calendar: primary for your own, or the external_id calendars list prints. |
 | `email` | required | the person's email address. |
 
 **Returns:** calendar access — type, who, role, calendar, changed; every field: gcal commands info calendars people remove

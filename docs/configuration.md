@@ -109,7 +109,8 @@ A few calls need one more key:
 
 Sharing a calendar's free/busy times has its own keys, `calendars.people.add` and `calendars.people.remove`, both
 `deny` by default because another person sees the result. Set one to `allow`, or to `ask` to confirm each share in a
-terminal. A `permissions.sharing.notify` or `permissions.api.calendar.acl` key saved by an older `gcal` does nothing.
+terminal. With `ask`, an agent over MCP and a command with `--yes` share without a question, so keep agents out with
+`mcp serve --permission calendars.people.add=deny --permission calendars.people.remove=deny`. A `permissions.sharing.notify` or `permissions.api.calendar.acl` key saved by an older `gcal` does nothing.
 Each command prints a warning that names the `config unset` line that removes it, for example
 `gcal personal config unset permissions.sharing.notify`.
 
