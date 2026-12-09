@@ -6,16 +6,10 @@ Run: pnpm generate
 
 # Google Calendar API coverage
 
-33 operations from other.
+27 operations from other.
 
 | Operation | Call | Command | Effect | Request source | Status | Summary |
 |---|---|---|---|---|---|---|
-| `calendar.acl.delete` | `DELETE calendars/{calendarId}/acl/{ruleId}` | `gcal <profile> api calendar-acl-delete` | destructive | — | generated | Deletes an access control rule. |
-| `calendar.acl.get` | `GET calendars/{calendarId}/acl/{ruleId}` | `gcal <profile> api calendar-acl-get` | read | — | generated | Returns an access control rule. |
-| `calendar.acl.insert` | `POST calendars/{calendarId}/acl` | `gcal <profile> api calendar-acl-insert` | write | contract | generated | Creates an access control rule. |
-| `calendar.acl.list` | `GET calendars/{calendarId}/acl` | `gcal <profile> api calendar-acl-list` | read | — | generated | Returns the rules in the access control list for the calendar. |
-| `calendar.acl.patch` | `PATCH calendars/{calendarId}/acl/{ruleId}` | `gcal <profile> api calendar-acl-patch` | write | contract | generated | Updates an access control rule. This method supports patch semantics. |
-| `calendar.acl.update` | `PUT calendars/{calendarId}/acl/{ruleId}` | `gcal <profile> api calendar-acl-update` | write | contract | generated | Updates an access control rule. |
 | `calendar.calendarList.delete` | `DELETE users/me/calendarList/{calendarId}` | `gcal <profile> api calendar-calendar-list-delete` | destructive | — | generated | Removes a calendar from the user's calendar list. |
 | `calendar.calendarList.get` | `GET users/me/calendarList/{calendarId}` | `gcal <profile> api calendar-calendar-list-get` | read | — | generated | Returns a calendar from the user's calendar list. |
 | `calendar.calendarList.insert` | `POST users/me/calendarList` | `gcal <profile> api calendar-calendar-list-insert` | write | contract | generated | Inserts an existing calendar into the user's calendar list. |

@@ -122,6 +122,15 @@ for events and meetings in the store.
   possible. A sign-in made before keeps working: a command that needs a grant it lacks answers `oauth.scope-missing`
   before any request, with `to fix: gcal <profile> session start`, since that line now asks for every grant
   (`src/commands/words.ts`).
+- **No sharing at all (owner, 2026-12-09, later the same day):** gcal never asks for `calendar.acls` and offers no
+  `calendar.acl.*` method, in `api`, `api call` or over MCP. The owner: a calendar shared by mistake leaks private
+  events, and nobody needs a whole calendar shared through gcal. This replaces the sharing half of the decision above
+  and the opt-in `--grant sharing` of 0.46.0. `scripts/generate.ts` excludes the acl methods, so the permission keys
+  `api.calendar.acl.*` and `sharing.notify` are gone too. `--grant sharing` is refused with words that say it was
+  removed (`REMOVED_GRANTS` in `src/grants.ts`). A sign-in that still holds `calendar.acls` keeps working, and gcal
+  never uses it. The next `session start` drops it. A saved `permissions.sharing.notify` or
+  `permissions.api.calendar.acl*` key is unknown now, so cli-core refuses every command until the owner runs the
+  `config unset` it names (WC-CMD-8).
 - **Meet sign-in:** the default sign-in and `--access read --grant meetings` add `meetings.space.readonly`.
   `meetings sync` without the grant is refused before the store opens and before any request (`oauth.scope-missing`,
   grant `meetings`); `list` and `show` answer the store alone, save no Google Meet account, and add a `missing` line with the command that adds the grant. A new sign-in replaces every scope

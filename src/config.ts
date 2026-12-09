@@ -9,19 +9,15 @@ import {
   settingsFor,
 } from "@wirecat/cli-core"
 import * as v from "valibot"
-import { describedKeysOf, SHARING_NOTIFY_KEY } from "./api-keys.js"
+import { describedKeysOf } from "./api-keys.js"
 import { operations } from "./generated/manifest.js"
 import { IDENTITY } from "./identity.js"
 
 /** Deleting every event of the main calendar stays with the owner at a terminal. */
 export const OWNER_ONLY = /^calendar\.calendars\.clear$/
 
-/**
- * Losing a whole calendar is denied until the owner allows it (NEED-2051): `ask` runs without a question over MCP.
- * Sharing stays `ask` (NEED-1857).
- */
+/** Losing a whole calendar is denied until the owner allows it (NEED-2051): `ask` runs without a question over MCP. */
 const DENIED = /^calendar\.calendars\.(clear|delete|transferOwnership)$/
-const SHARING = /^calendar\.acl\.(insert|patch|update)$/
 
 export const apiKey = (method: string): string => `api.${method}`
 
@@ -39,10 +35,10 @@ const WRITE_METHODS: Record<CalendarWrite, string[]> = {
 
 export const writeKeys = (write: CalendarWrite): string[] => WRITE_METHODS[write].map(apiKey)
 
-/** As the shared writes (WC-PERM-22): an ordinary change is allowed, a delete and a share ask, a lost calendar is denied. */
+/** As the shared writes (WC-PERM-22): an ordinary change is allowed, a delete asks, a lost calendar is denied. */
 const apiDefault = ({ id, effect }: (typeof operations)[number]): Level => {
   if (DENIED.test(id)) return "deny"
-  return effect === "destructive" || SHARING.test(id) ? "ask" : "allow"
+  return effect === "destructive" ? "ask" : "allow"
 }
 
 const keyOf = (path: readonly string[]) => {
@@ -72,7 +68,7 @@ export const permissions = commandPermissions({
     const operation = path[0] === "api" ? operations.find((one) => one.command === path[1]) : undefined
     return operation ? describedKeysOf(operation.id) : []
   },
-  extra: [...operations.map((operation) => apiKey(operation.id)), ...CALENDAR_WRITE_KEYS, SHARING_NOTIFY_KEY],
+  extra: [...operations.map((operation) => apiKey(operation.id)), ...CALENDAR_WRITE_KEYS],
   defaults: {
     ...Object.fromEntries(
       operations
@@ -80,7 +76,6 @@ export const permissions = commandPermissions({
         .map((operation) => [apiKey(operation.id), apiDefault(operation)]),
     ),
     ...CALENDAR_WRITE_DEFAULTS,
-    [SHARING_NOTIFY_KEY]: "deny",
   },
 })
 

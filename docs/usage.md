@@ -43,12 +43,12 @@ command without one stops with exit code 2 and lists the profiles on this comput
 gcal personal session start --client-file ~/client_secret.json
 ```
 
-By default the sign-in lets `gcal` read your calendars, change events, see and change who can see a calendar, and read
-and make Google Meet calls: Google grants `calendar.readonly`, `calendar.events`, `calendar.acls`,
-`meetings.space.readonly` and `meetings.space.created`, never whole calendars. Before the browser opens,
-`session start` prints what it asks for. To sign in to read only, add `--access read`: Google then grants
-`calendar.readonly` alone. On the consent screen you may untick sharing and Google Meet: the sign-in goes on without
-them, and a command that needs one later gives the `session start` line that adds it. If you untick Calendar or the
+By default the sign-in lets `gcal` read your calendars, change events, and read and make Google Meet calls: Google
+grants `calendar.readonly`, `calendar.events`, `meetings.space.readonly` and `meetings.space.created`, never whole
+calendars and never who can see a calendar. Before the browser opens, `session start` prints what it asks for. To
+sign in to read only, add `--access read`: Google then grants `calendar.readonly` alone. On the consent screen you
+may untick Google Meet: the sign-in goes on without it, and a Meet command later gives the `session start` line that
+adds it. If you untick Calendar or the
 events, the sign-in is refused and the old one stays.
 
 ```sh
@@ -62,18 +62,19 @@ Each permission:
 | --- | --- | --- |
 | always | `calendar.readonly` | read your calendars and their events |
 | default, left out by `--access read` | `calendar.events` | create, change and delete events, answer invitations, and add a Meet link to an event |
-| default, left out by `--access read` | `calendar.acls` | see and change who can see a calendar |
 | default, or `--grant meetings` with `--access read` | `meetings.space.readonly` | read the Google Meet calls you can see, who joined, the transcript and its Drive files |
 | default, left out by `--access read` | `meetings.space.created` | make Google Meet rooms and change the ones `gcal` made |
 
 Google's lists: [Calendar scopes](https://developers.google.com/workspace/calendar/api/auth) and
 [Meet scopes](https://developers.google.com/workspace/meet/api/guides/authenticate-authorize). `--grant` names grants
-the sign-in fails without: `write`, `sharing` or `meetings`. Without it, only Calendar and the events must be ticked.
-A sign-in from an older `gcal` holds the events only: a sharing or Google Meet command answers `oauth.scope-missing`
-with the `session start` line to run once. A new sign-in replaces the permissions a profile held, so `session start`
-asks again for every grant the profile holds now. `--access read` is a read-only sign-in: it leaves out write and
-`sharing`, keeps `meetings` (a read) if held, and refuses `--grant write` or `--grant sharing`. To drop `meetings`,
-run `session end` first.
+the sign-in fails without: `write` or `meetings`. Without it, only Calendar and the events must be ticked.
+`--grant sharing` is refused: `gcal` no longer asks for or changes who can see a calendar, so private events cannot
+leak through it. A sign-in from an older `gcal` holds the events only: a Google Meet command answers
+`oauth.scope-missing` with the `session start` line to run once. A sign-in that still holds `calendar.acls` keeps
+working, and `gcal` never uses it. A new sign-in replaces the permissions a profile held, so `session start` asks
+again for every grant the profile holds now, and drops `calendar.acls`. `--access read` is a read-only sign-in: it
+leaves out write, keeps `meetings` (a read) if held, and refuses `--grant write`. To drop `meetings`, run
+`session end` first.
 
 Without `--client-file` or `--client-id`, `gcal` signs in through your own app when `WCGCAL_GOOGLE_CLIENT_ID` or the
 `google_client_id` setting names one, and through WireCat's Google app otherwise: see [connect your Google account](installation.md#connect-your-google-account). Add `--no-browser` to get the sign-in address on
@@ -659,17 +660,19 @@ A profile signed in with `--access read`, or before gcal asked for write by defa
 - A method that changes events fails with `permission_error`, reason `oauth.scope-missing`, and gives the one line to
   run, such as `gcal personal session start`. The owner runs it (a terminal, or WireCat Desktop); an agent shows the
   line and does not run it.
-- Sharing (`calendar.acl.*`) needs a sign-in without `--access read`; `acl.get` alone works with read access. The methods that change calendars, the calendar list or settings, `calendars.transferOwnership`
-  included, need a permission `gcal` does not ask for.
+- The methods that change calendars, the calendar list or settings, `calendars.transferOwnership` included, need a
+  permission `gcal` does not ask for.
 - `calendars.transferOwnership` also needs a Google Workspace administrator with the Manage Calendars privilege and
   `--use-admin-access true`. It moves a secondary calendar between users of one organisation only.
 - A method that changes data and is easy to undo, such as `events.insert` or `events.patch`, runs without a question.
-  At a terminal a method that deletes, and sharing a calendar, ask first; over MCP they run without a question.
+  At a terminal a method that deletes asks first. Over MCP it runs without a question.
   `--yes` answers for a script. `calendars.clear` (all events of the main calendar), `calendars.delete` and
   `calendars.transferOwnership` are refused until you allow them in the profile's
   [permissions](configuration.md#permissions).
 - Google's change notifications (`watch` and `channels.stop`) are not offered. They need a public web address, and
   a program on your computer does not have one.
+- Sharing (`calendar.acl.*`) is not offered. `gcal` never reads or changes who can see a calendar, so private events
+  cannot leak through it.
 
 ## Change events
 
@@ -760,9 +763,8 @@ HTTPS tunnel: [step by step](remote.md). `mcp config` prints the entry for any o
 walks through it.
 
 The server offers every command, the ones that write included. The profile's permissions decide what runs; see
-[settings](configuration.md#permissions). With the default sign-in, an agent over MCP shares a calendar without asking
-you, unless `permissions.api.calendar.acl` is `deny`: sharing is `ask` by default, and over MCP nobody is there to answer, so
-`ask` lets it run. Deleting a whole calendar
+[settings](configuration.md#permissions). An agent cannot share a calendar: `gcal` has no command for it. Deleting a
+whole calendar
 (`calendars.delete`) and giving it to another account (`calendars.transferOwnership`) are denied until you allow them. Two commands are never offered to an agent:
 `api call`, and `calendars.clear`, which empties a calendar. You run those yourself, in a terminal. Nor are the
 commands that set up the sign-in and the agent link: `session start` and `session end`, and `mcp serve`, `mcp add`,

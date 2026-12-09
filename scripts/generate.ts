@@ -14,6 +14,7 @@ import {
 
 const root = resolve(import.meta.dirname, "..")
 const webhook = "needs a public HTTPS address to receive Google's notifications, which a local CLI does not have"
+const sharing = "gcal never reads or changes who can see a calendar, so private events cannot leak through it"
 const { calendar, meet } = readDiscovery(`${root}/spec/google`)
 const { model, metadata, services } = adaptDiscovery(
   { calendar },
@@ -22,7 +23,13 @@ const { model, metadata, services } = adaptDiscovery(
     exclude: {
       "calendar.events.watch": webhook,
       "calendar.calendarList.watch": webhook,
-      "calendar.acl.watch": webhook,
+      "calendar.acl.list": sharing,
+      "calendar.acl.get": sharing,
+      "calendar.acl.insert": sharing,
+      "calendar.acl.update": sharing,
+      "calendar.acl.patch": sharing,
+      "calendar.acl.delete": sharing,
+      "calendar.acl.watch": sharing,
       "calendar.settings.watch": webhook,
       "calendar.channels.stop": "stops a notification channel, and gcal never opens one",
     },

@@ -3,7 +3,7 @@ title: Copy chosen calendars and make them searchable
 goal: Sign in once, choose the calendars to keep, and get their events into the local store, searchable offline.
 steps:
   - run: gcal personal session start --client-file ~/client_secret.json
-    why: This signs in to Google in the browser, to read calendars, change events, share calendars and use Google Meet (`--access read` for read-only). `personal` is the profile, a name you choose for the account, and it starts every account command.
+    why: This signs in to Google in the browser, to read calendars, change events and use Google Meet (`--access read` for read-only). `personal` is the profile, a name you choose for the account, and it starts every account command.
   - run: gcal personal calendars list
     why: This lists every calendar the account can see, each with the number to choose it by.
   - run: gcal personal calendars sync 1

@@ -5,7 +5,7 @@ the AI agent you already use, such as Claude Code or Codex, a copy of your calen
 no network. The transcripts of your Meet calls stay with you too, after Google deletes them.
 
 Ask "What is on this week, and what clashes?", "When can I meet Ana for 30 minutes?" or "What did we decide on the
-last call with her?". `gcal` asks Google to read your calendars, change events, share calendars and use Google Meet
+last call with her?". `gcal` asks Google to read your calendars, change events and use Google Meet
 (`--access read` for read-only),
 and its permissions decide what an agent may change.
 
@@ -37,8 +37,7 @@ and its permissions decide what an agent may change.
 - **`personal` is a name you choose.** It names one Google account, and it is the first word of every command that
   reads or changes an account. Add `work` later. No command picks an account for you.
 - **At a terminal a delete asks first. Over MCP it does not.** MCP is the way apps such as Claude Desktop call a tool,
-  and nobody sits there to answer. The same holds for sharing a calendar with the default sign-in. Set
-  what an agent must not do to read only or refuse before you connect it.
+  and nobody sits there to answer. Set what an agent must not do to read only or refuse before you connect it.
 - **The copy covers a year back and three months ahead.** Each later sync asks Google only for what changed. Google's
   own search reaches events outside that span.
 - **Only the calendars you own sync at first.** `calendars list` shows the rest, and you add the ones you want.

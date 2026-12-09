@@ -54,7 +54,7 @@ Add `--json` and read stdout; an error is JSON on stderr with a `code` and `reas
 - With attendees other than the owner, pass `--no-notify` unless the owner asked you to mail them.
 - `--series` and `--following` change every occurrence or every later one: only when the owner said so.
 - A delete asks at a terminal but runs over MCP without a question.
-- Sharing a calendar, `people link`, reminder timers, feeds and `events.remind.hook` are the owner's: show the
+- gcal cannot share a calendar. `people link`, reminder timers, feeds and `events.remind.hook` are the owner's: show the
   command instead of running it.
 - Conference links come without passcodes, PINs or access codes; do not ask the owner for them.
 
@@ -84,7 +84,7 @@ Each file is beside this one; without the folder, run the `skill show` command o
   Drive files, Meet rooms.
 - [references/calendars.md](references/calendars.md) · `gcal skill show calendars` — which calendars sync, partial
   syncs, iCalendar feeds, reminders and their timer.
-- [references/api.md](references/api.md) · `gcal skill show api` — a Calendar API method by name, sharing a calendar.
+- [references/api.md](references/api.md) · `gcal skill show api` — a Calendar API method by name, giving a calendar away.
 - [references/mcp.md](references/mcp.md) · `gcal skill show mcp` — gcal over MCP and what it does not offer.
 
 `gcal guide` lists step-by-step scenarios. One command's options: `gcal <command> --help`; the list:

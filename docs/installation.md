@@ -124,7 +124,6 @@ To add them, choose **Add or remove scopes**, paste the scopes into **Manually a
 | `openid`, `email` | Always: `gcal` learns which account signed in. |
 | `https://www.googleapis.com/auth/calendar.readonly` | Always: read your calendars and events. |
 | `https://www.googleapis.com/auth/calendar.events` | By default, not with `--access read`: create, change and delete events, and answer invitations. |
-| `https://www.googleapis.com/auth/calendar.acls` | By default, not with `--access read`: see and change who can see a calendar. |
 | `https://www.googleapis.com/auth/meetings.space.readonly` | By default, or `--access read --grant meetings`: read your Google Meet calls, who joined, the transcript and its Drive files. |
 | `https://www.googleapis.com/auth/meetings.space.created` | By default, not with `--access read`: make Google Meet rooms and change the ones `gcal` made. |
 
@@ -185,7 +184,7 @@ do not read the file again, so you can move it somewhere safe. Only a new `sessi
 2. Google may say it has not verified the app. It is your own app, so use the link on that page that goes on to it.
 3. Google lists what `gcal` asks for, each with a checkbox. Leave **Calendar** and the events access ticked (with
    `--access read`, Google asks for Calendar only). If you untick one, `gcal` refuses the sign-in and gives the
-   `session start` line to run again. Sharing and Google Meet may be unticked: the sign-in goes on without them.
+   `session start` line to run again. Google Meet may be unticked: the sign-in goes on without it.
 4. Choose **Continue**. The browser says "Sign-in received; you can close this tab", and `gcal` prints the
    signed-in account.
 

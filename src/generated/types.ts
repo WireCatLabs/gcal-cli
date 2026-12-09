@@ -620,12 +620,6 @@ export type CalendarEventDateTime = {
 
 /** What each operation answers, by its id. */
 export interface Responses {
-  "calendar.acl.delete": unknown
-  "calendar.acl.get": CalendarAclRule
-  "calendar.acl.insert": CalendarAclRule
-  "calendar.acl.list": CalendarAcl
-  "calendar.acl.patch": CalendarAclRule
-  "calendar.acl.update": CalendarAclRule
   "calendar.calendarList.delete": unknown
   "calendar.calendarList.get": CalendarCalendarListEntry
   "calendar.calendarList.insert": CalendarCalendarListEntry
