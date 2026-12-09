@@ -148,6 +148,6 @@ export const calendarCommands = (): Command[] => {
     writes: { quickAdd: true, move: true, importEvent: true, conferences: CONFERENCES },
   })
   for (const group of holder.commands) if (group.commands.length) annotate(group, { effects: NO_EFFECTS })
-  holder.commands.find((group) => group.name() === "calendars")?.addCommand(calendarPeopleCommand())
+  holder.commands.find((group) => group.name() === "calendars")?.addCommand(calendarPeopleCommand(openProfile))
   return [...holder.commands]
 }

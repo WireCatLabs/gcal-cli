@@ -2,13 +2,14 @@ import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { isCliError, memoryKeyring } from "@wirecat/cli-base"
-import { knownPermissionKeys } from "@wirecat/cli-core"
+import { knownPermissionKeys, rememberAccount } from "@wirecat/cli-core"
 import { describe, expect, it, vi } from "vitest"
 import { apiMethods } from "./api-methods.js"
 import { permissions, RETIRED_PERMISSION_KEYS } from "./config.js"
 import { CALENDAR_READ_SCOPE, sessionStorage } from "./google.js"
 import { googleApi } from "./google-api.js"
 import { ACLS_SCOPE, EVENTS_SCOPE } from "./grants.js"
+import { IDENTITY } from "./identity.js"
 import { createProgram, run } from "./program.js"
 import { mcpClient } from "./testing/mcp.js"
 
@@ -537,13 +538,25 @@ describe("writes", () => {
       }
     })
 
-    it("refuses gcal's own calendar number and names Google's id to pass", async () => {
-      const { gcal } = harness(["openid", "email", ...SHARING])
-      const fake = sharingGoogle([])
-      const refused = failure((await gcal(["personal", "calendars", "people", "list", "3", "--json"], fake)).err)
-      expect(refused).toMatchObject({ code: "validation_error", reason: "sharing.store-calendar" })
-      expect(refused.message).toContain("external_id")
-      expect(fake.fetch).not.toHaveBeenCalled()
+    it("takes the calendar's number or title from calendars list, and refuses a number it does not hold", async () => {
+      const store = join(mkdtempSync(join(tmpdir(), "store-")), "wirecat.db")
+      const { gcal, env } = harness(["openid", "email", ...SHARING], { MESSAGING_STORE: store })
+      rememberAccount(IDENTITY, "personal", "owner@example.com", env)
+      const team = { id: "team@group.calendar.google.com", summary: "Team", accessRole: "owner", timeZone: "UTC" }
+      const fake = google((url) =>
+        url.pathname.endsWith("/users/me/calendarList") ? json({ items: [team] }) : json(acl()),
+      )
+      const unsynced = "other@group.calendar.google.com"
+      expect((await gcal(["personal", "calendars", "people", "list", unsynced, "--json"], fake)).code).toBe(0)
+      expect(fake.requests.at(-1)?.url.pathname).toContain(`/calendars/${encodeURIComponent(unsynced)}/acl`)
+      const listed = answerOf((await gcal(["personal", "calendars", "list", "--json"], fake)).out).items
+      const number = listed.find((one: { external_id: string }) => one.external_id === team.id).id
+      for (const reference of [number, "team"]) {
+        expect((await gcal(["personal", "calendars", "people", "list", reference, "--json"], fake)).code).toBe(0)
+        expect(fake.requests.at(-1)?.url.pathname).toContain(`/calendars/${encodeURIComponent(team.id)}/acl`)
+      }
+      const missing = failure((await gcal(["personal", "calendars", "people", "list", "999", "--json"], fake)).err)
+      expect(missing.code).toBe("not_found")
     })
 
     it("lists who can see a calendar, filtered by role", async () => {
@@ -577,7 +590,7 @@ describe("writes", () => {
 
     it("keeps no retired key among the keys a command checks", () => {
       const known = knownPermissionKeys(createProgram(), permissions)
-      expect([...RETIRED_PERMISSION_KEYS].filter((key) => known.has(key))).toEqual([])
+      expect(Object.keys(RETIRED_PERMISSION_KEYS).filter((key) => known.has(key))).toEqual([])
     })
   })
 

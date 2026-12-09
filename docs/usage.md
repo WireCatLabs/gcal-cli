@@ -646,8 +646,8 @@ gcal personal config set permissions.calendars.people.remove allow
 gcal personal calendars people remove primary ana@example.com
 ```
 
-- `<calendar>` is Google's id: `primary` for your own calendar, or the `external_id` that `calendars list --json`
-  prints for another one. gcal's own number from that list is refused with a line that says so.
+- `<calendar>` is `primary` for your own calendar, or another one as `calendars list` prints it: its number, its
+  `external_id` (Google's id) or its title. A Google id works before the first sync too.
 - `gcal` never gives more than free/busy. A person who already has another role, such as `reader` or `writer`, is
   refused by `add` and by `remove`, and keeps that role: change it in Google Calendar's sharing settings.
 - `add` and `remove` are `deny` by default, for you and for an agent, because another person sees the result. The
