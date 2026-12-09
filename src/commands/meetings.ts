@@ -173,7 +173,7 @@ interface MeetingsRun {
   answers: (() => void)[]
   /** Where a sync left the cursor, read after it so its answer can say how long a call has held it. */
   cursor?: string | null
-  /** Why Google was not asked: the profile signed in without `--grant meetings`, and the command that adds it. */
+  /** Why Google was not asked: the profile signed in without the meetings grant, and the command that adds it. */
   ungranted?: string
 }
 
@@ -303,7 +303,7 @@ export const meetingsMount = () => {
       if (!email)
         throw new CliError(
           "authentication_error",
-          `profile ${profile} has no Google account yet; ${OWNER_RUNS}; to fix: ${signInWords(profile)} --grant meetings`,
+          `profile ${profile} has no Google account yet; ${OWNER_RUNS}; to fix: ${signInWords(profile)}`,
           { reason: "session.missing" },
         )
       const effects = metaOf(at).effects

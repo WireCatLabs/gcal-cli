@@ -352,7 +352,7 @@ describe("writes", () => {
     expect(failure((await gcal(share)).err).code).toBe("confirmation_required")
     const shared = failure((await gcal([...share, "--yes"])).err)
     expect(shared.reason).toBe("oauth.scope-missing")
-    expect(shared.message).toMatch(/to fix: gcal personal session start --grant sharing$/)
+    expect(shared.message).toMatch(/to fix: gcal personal session start$/)
     const give = [
       ...["personal", "api", "calendar-calendars-transfer-ownership", "--calendar-id", "team@example.com"],
       "--use-admin-access",
@@ -391,7 +391,18 @@ describe("writes", () => {
       expect(permissions.defaults[`api.calendar.${key}`]).toBeUndefined()
   })
 
-  it("shares a calendar after session start --grant sharing", async () => {
+  it("a write sign-in from before sharing came by default is refused before any request, naming the plain sign-in", async () => {
+    const { gcal } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+    const fake = google()
+    const listed = failure(
+      (await gcal(["personal", "api", "calendar-acl-list", "--calendar-id", "primary", "--json"], fake)).err,
+    )
+    expect(listed).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
+    expect(listed.message).toMatch(/to fix: gcal personal session start$/)
+    expect(toCalendar(fake.requests)).toEqual([])
+  })
+
+  it("shares a calendar after a sign-in that holds the sharing grant", async () => {
     const { gcal } = harness(["openid", "email", CALENDAR_READ_SCOPE, ACLS_SCOPE])
     const rule = { kind: "calendar#aclRule", id: "user:a@example.com", role: "reader" }
     const fake = google(() => json(rule))

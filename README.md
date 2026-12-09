@@ -140,7 +140,7 @@ gcal models download e5-small                                   # once, for sear
 ### Google Meet
 
 ```sh
-gcal personal session start --grant meetings   # read access to your Meet calls
+gcal personal session start                    # the default sign-in reads your Meet calls too
 gcal personal meetings sync                    # keep the calls of the last 30 days
 gcal personal meetings show 12                 # one call: who joined, its transcript and Drive files
 gcal personal meetings transcript 12           # what was said, line by line
@@ -190,7 +190,7 @@ More: [settings and permissions](https://wirecat.dev/en/docs/gcal/configuration)
 
 No command, error, log or run record shows a token or the client secret. A meeting's passcode or PIN is never
 stored, and a join link is kept without its query string. Meet participant names and transcripts are marked as
-untrusted for an agent. After `--grant sharing`, an agent connected over MCP shares a calendar without asking you. To decide every share
+untrusted for an agent. With the default sign-in, an agent connected over MCP shares a calendar without asking you. To decide every share
 yourself, run `gcal personal config set permissions.api.calendar.acl deny`.
 
 More: [security](https://wirecat.dev/en/docs/gcal/security) · Report a vulnerability:

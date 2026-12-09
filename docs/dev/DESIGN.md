@@ -112,7 +112,17 @@ for events and meetings in the store.
   takes each method's `flatPath`, which names every id on its own; gcal encodes each id as one segment. Its enums are
   kept as strings, so a value Google adds later does not fail an answer. The methods no command calls are excluded
   with their reason. The requests go through gcal's own `googleApi`, the same as Calendar's.
-- **Meet sign-in:** `--grant meetings` adds `meetings.space.readonly`; the default sign-in stays `calendar.readonly`.
+- **Default sign-in asks for every grant (owner, 2026-12-09):** a sign-in without `--access read` asks for
+  `calendar.events`, `calendar.acls`, `meetings.space.readonly` and `meetings.space.created` beside
+  `calendar.readonly` (`grantsToAsk` in `src/grants.ts`). The permissions and the writes switch stay as they were;
+  only the consent changes. `--access read` stays `calendar.readonly` alone, the read-only sign-in WireCat Desktop
+  makes with Allow changes off, and adds `meetings.space.readonly` only when named or held. The sign-in fails without
+  Calendar, without the events on a write sign-in, and without a grant named with `--grant`; sharing and Google Meet
+  asked by default may be unticked on Google's page (`grantsToRequire`), so a write sign-in without Meet stays
+  possible. A sign-in made before keeps working: a command that needs a grant it lacks answers `oauth.scope-missing`
+  before any request, with `to fix: gcal <profile> session start`, since that line now asks for every grant
+  (`src/commands/words.ts`).
+- **Meet sign-in:** the default sign-in and `--access read --grant meetings` add `meetings.space.readonly`.
   `meetings sync` without the grant is refused before the store opens and before any request (`oauth.scope-missing`,
   grant `meetings`); `list` and `show` answer the store alone, save no Google Meet account, and add a `missing` line with the command that adds the grant. A new sign-in replaces every scope
   the profile held, so a hint to sign in again names the grants it holds as well (`grants` in the error's details).
@@ -130,7 +140,7 @@ for events and meetings in the store.
   given. A space has no title or time, so the ports declare no portable field, only settings, and every create is an
   instant room. The management mounts at program build, before the account is known, so the mounted object forwards
   `create` and `update` to one bound to the profile's Google address in `prepare`. A space write opens no store.
-  `meetings.space.created` is asked only with write access and `--grant meetings`; not `meetings.space.settings`, which changes
+  `meetings.space.created` is asked with write access only; not `meetings.space.settings`, which changes
   every call of the account.
 
 ## Open questions for the owner

@@ -39,6 +39,7 @@ import {
   grantMissing,
   grantsOf,
   grantsToAsk,
+  grantsToRequire,
   MEET_WRITE_SCOPE,
   providerAccess,
   scopesFor,
@@ -103,29 +104,34 @@ const START_OPTIONS = [
   ),
   new Option(
     "--access <level>",
-    "write (the default): read calendars, and create, change and delete events and answer invitations; read: " +
-      "read only",
+    "write (the default): read calendars, create, change and delete events and answer invitations, see and change " +
+      "who can see a calendar, read Google Meet calls and make Google Meet spaces; read: read calendars only",
   )
     .choices(ACCESS_LEVELS)
     .default("write"),
   new Option(
     "--grant <scopes>",
-    "also ask for these, comma-separated: sharing (see and change who can see a calendar), meetings (read Google " +
-      "Meet calls, who joined, their transcripts and Drive files; with write access also make Google Meet spaces and " +
-      "change the ones gcal made); write is the default and stays accepted. Grants the profile holds are kept",
+    "fail the sign-in unless Google grants these, comma-separated: write, sharing, meetings. Write access asks for " +
+      "all three; with --access read, meetings adds read access to Google Meet calls, who joined, their transcripts " +
+      "and Drive files. Grants the profile holds are kept",
   ).argParser(grantList),
 ]
 
-/** Write unless `--access read`, which also leaves sharing out; the extras named, and those the profile holds now. */
-const grantsAsked = (command: Command): Grant[] => {
+const startOptions = (command: Command) => {
   const { access = "write", grant = [] } = command.opts<StartOptions>()
-  const writes = grant.filter((one) => WRITE_GRANTS.includes(one))
+  return { access, named: grant }
+}
+
+/** Everything unless `--access read`, which leaves write and sharing out; meetings when named or held. */
+const grantsAsked = (command: Command): Grant[] => {
+  const { access, named } = startOptions(command)
+  const writes = named.filter((one) => WRITE_GRANTS.includes(one))
   if (access === "read" && writes.length)
     throw new CliError(
       "validation_error",
       `--access read and --grant ${writes.join(",")} ask for opposite things; choose one`,
     )
-  return grantsToAsk(access, grant, grantsOf(heldScopes(command)))
+  return grantsToAsk(access, named, grantsOf(heldScopes(command)))
 }
 
 /** The scopes of the sign-in a new one replaces; where no keyring answers, only the file can hold one. */
@@ -146,12 +152,18 @@ const scopeMissing = (grants: readonly Grant[]) =>
   })
 
 /** Google lets the account untick a scope it was asked for, and still signs in. */
-const refuseMissingScopes = (granted: readonly string[], grants: readonly Grant[]) => {
+const refuseMissingScopes = (granted: readonly string[], grants: readonly Grant[], required: readonly Grant[]) => {
   if (!granted.includes(CALENDAR_READ_SCOPE)) throw scopeMissing(grants)
-  const missing = grants.find((grant) => !granted.includes(GRANT_SCOPES[grant]))
+  const missing = required.find((grant) => !granted.includes(GRANT_SCOPES[grant]))
   if (missing) throw grantMissing(missing, `Google did not grant the ${missing} permission`, grants)
-  if (scopesFor(grants).includes(MEET_WRITE_SCOPE) && !granted.includes(MEET_WRITE_SCOPE))
+  if (scopesFor(required).includes(MEET_WRITE_SCOPE) && !granted.includes(MEET_WRITE_SCOPE))
     throw grantMissing(["write", "meetings"], "Google did not grant the permission to make Google Meet spaces", grants)
+}
+
+const refuseUnticked = (command: Command, granted: readonly string[]) => {
+  if (!signingIn(command)) return refuseMissingScopes(granted, [], [])
+  const asked = grantsAsked(command)
+  refuseMissingScopes(granted, asked, grantsToRequire(asked, startOptions(command).named))
 }
 
 const signingIn = (command: Command) => command.name() === "start"
@@ -185,7 +197,7 @@ const accessOf = (scopes: readonly string[], env: NodeJS.ProcessEnv) => ({
 const verifyAccount = (command: Command, accessToken: string, events: EventSink, scopes: readonly string[]) => {
   const { common } = contextOf(command)
   return worded(common.profile, async () => {
-    refuseMissingScopes(scopes, signingIn(command) ? grantsAsked(command) : [])
+    refuseUnticked(command, scopes)
     const account = await accountEmail(accessToken, common.fetch ?? googleFetch, common.signal, events)
     const saved = savedAccount(common.env, common.profile)
     if (!signingIn(command) && saved && saved !== account)
@@ -254,7 +266,10 @@ const gcalSession = (): Command =>
         )
       const grants = signingIn(command) ? grantsAsked(command) : []
       // Only `session start` passes the steps; a refresh or a revoke asks the owner nothing.
-      if (steps) outputFor(command).streams.diagnostic(`${askingWords(grants)}\n`)
+      if (steps)
+        outputFor(command).streams.diagnostic(
+          `${askingWords(grants, grantsToRequire(grants, startOptions(command).named))}\n`,
+        )
       return { provider: googleProvider(client), scopes: [...SIGN_IN_SCOPES, ...scopesFor(grants)], rotating: false }
     },
     verify: verifyAccount,

@@ -10,7 +10,7 @@ for arg in "$@"; do
 done
 if [[ ${#args[@]} -ne 1 ]]; then
   echo "usage: bin/gcal-meet-check [--write] <profile>" >&2
-  echo "  sign in first: gcal <profile> session start --grant meetings (with --write: --grant write,meetings)" >&2
+  echo "  sign in first: gcal <profile> session start --grant meetings (read only: --access read --grant meetings)" >&2
   exit 2
 fi
 profile=${args[0]}

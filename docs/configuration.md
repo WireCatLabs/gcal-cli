@@ -51,8 +51,8 @@ Without a setting of yours:
 - A method that deletes, such as `calendar.events.delete` or `calendar.calendarList.delete`, is `ask`. At a terminal
   `gcal` asks before it calls Google; in a script, add `--yes`. Over MCP there is no one to ask, so `ask` lets the
   command run.
-- Sharing a calendar (`calendar.acl.insert`, `patch`, `update`, `delete`) is `ask`. Over MCP, after `--grant
-  sharing`, an agent therefore shares your calendar with anyone without asking you. Set `permissions.api.calendar.acl deny` to decide every share
+- Sharing a calendar (`calendar.acl.insert`, `patch`, `update`, `delete`) is `ask`. Over MCP, with the default
+  sign-in, an agent therefore shares your calendar with anyone without asking you. Set `permissions.api.calendar.acl deny` to decide every share
   yourself.
 - Deleting a whole calendar (`calendar.calendars.delete`) and giving it to another account
   (`calendar.calendars.transferOwnership`) are `deny`: neither can be undone. Set the key to `ask` or `allow` to let
