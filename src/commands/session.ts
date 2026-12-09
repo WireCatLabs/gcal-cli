@@ -1,15 +1,21 @@
 import { CliError } from "@wirecat/cli-base"
 import {
   type BaseEnvironment,
+  baseContext,
+  type EventSink,
   environmentOf,
   fromFile,
   type GlobalFlags,
   googleProvider,
   googleTokenCodec,
+  itemOf,
+  type OAuthClient,
   oauthSessionCommand,
   outputFor,
   profilesHere,
+  refuseOffline,
   rememberAccount,
+  renderAnswer,
   writesState,
 } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
@@ -20,6 +26,7 @@ import {
   googleClient,
   googleFetch,
   SIGN_IN_SCOPES,
+  sessionKeeper,
   sessionStorage,
 } from "../google.js"
 import {
@@ -157,9 +164,75 @@ const sayIfReadOnly = (command: Command) => {
     )
 }
 
+/** A refresh or a revoke needs the client the profile signed in with, and its secret. */
+const clientOf = (command: Command, saved?: { client?: OAuthClient | undefined }): OAuthClient => {
+  if (saved?.client) return saved.client
+  const { settings, common } = contextOf(command)
+  const { clientFile, clientId } = command.opts<StartOptions>()
+  const configClientId = fromFile<string | undefined>(settings, "google_client_id", undefined).value
+  try {
+    return googleClient(common.env, { file: clientFile, clientId, configClientId })
+  } catch (error) {
+    throw inWords(error, common.profile)
+  }
+}
+
+const accessOf = (scopes: readonly string[], env: NodeJS.ProcessEnv) => ({
+  provider: providerAccess(scopes),
+  wirecat: writesState(IDENTITY, env).on ? "on" : "off",
+})
+
+const verifyAccount = (command: Command, accessToken: string, events: EventSink, scopes: readonly string[]) => {
+  const { common } = contextOf(command)
+  return worded(common.profile, async () => {
+    refuseMissingScopes(scopes, signingIn(command) ? grantsAsked(command) : [])
+    const account = await accountEmail(accessToken, common.fetch ?? googleFetch, common.signal, events)
+    const saved = savedAccount(common.env, common.profile)
+    if (!signingIn(command) && saved && saved !== account)
+      throw new CliError("authentication_error", "the saved sign-in belongs to another account", {
+        reason: "profile.wrong-account",
+        next: "sign-in",
+      })
+    return {
+      id: account,
+      account: { account, grants: grantsOf(scopes), access: accessOf(scopes, common.env) },
+    }
+  })
+}
+
+/** cli-core's status has no place for what the scopes allow; this is its action with `access` added, as drive's. */
+async function statusWithAccess(this: Command, args: { check?: boolean }) {
+  const { common } = contextOf(this)
+  const { profile } = common
+  const answer = (item: Record<string, unknown>) => renderAnswer(this, outputFor(this), itemOf(item))
+  const saved = sessionStorage(common.env, profile, common.keyring).read()
+  if (!saved) return answer({ profile, state: "missing", verified: false })
+  const { scopes, expiresAt, refreshExpiresAt } = saved.tokens
+  const state = {
+    profile,
+    state: "saved",
+    scopes,
+    access: accessOf(scopes, common.env),
+    expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
+    ...(refreshExpiresAt ? { refresh_expires_at: new Date(refreshExpiresAt).toISOString() } : {}),
+  }
+  if (!args.check) return answer({ ...state, verified: false })
+  refuseOffline(this, "Google")
+  const keeper = sessionKeeper({ ...common, client: clientOf(this, saved) })
+  const { account } = await baseContext(this, configuration.resolveSettings).run(async (events) => {
+    const tokens = await keeper.tokens()
+    if (!tokens.accessToken) throw new CliError("authentication_error", "Google returned no access token")
+    return verifyAccount(this, tokens.accessToken, events, tokens.scopes)
+  })
+  answer({ ...account, ...state, verified: true })
+}
+
 export const sessionCommand = (): Command => {
   const session = gcalSession()
-  session.commands.find((command) => command.name() === "status")?.hook("postAction", sayIfReadOnly)
+  session.commands
+    .find((command) => command.name() === "status")
+    ?.action(statusWithAccess)
+    .hook("postAction", sayIfReadOnly)
   return session
 }
 
@@ -172,19 +245,9 @@ const gcalSession = (): Command =>
     codec: googleTokenCodec,
     startOptions: START_OPTIONS,
     preset: (command, steps) => {
-      const { settings, common } = contextOf(command)
-      const { clientFile, clientId } = command.opts<StartOptions>()
-      // A refresh or a revoke needs the client the profile signed in with, and its secret.
+      const { common } = contextOf(command)
       const saved = signingIn(command) ? undefined : sessionStorage(common.env, common.profile, common.keyring).read()
-      let client = saved?.client
-      if (!client) {
-        const configClientId = fromFile<string | undefined>(settings, "google_client_id", undefined).value
-        try {
-          client = googleClient(common.env, { file: clientFile, clientId, configClientId })
-        } catch (error) {
-          throw inWords(error, common.profile)
-        }
-      }
+      const client = clientOf(command, saved)
       if (steps && !client.clientSecret)
         outputFor(command).streams.diagnostic(
           "your Google app has no secret here, and Google refuses a Desktop app without one: set WCGCAL_GOOGLE_CLIENT_SECRET\n",
@@ -194,30 +257,7 @@ const gcalSession = (): Command =>
       if (steps) outputFor(command).streams.diagnostic(`${askingWords(grants)}\n`)
       return { provider: googleProvider(client), scopes: [...SIGN_IN_SCOPES, ...scopesFor(grants)], rotating: false }
     },
-    verify: (command, accessToken, events, scopes) => {
-      const { common } = contextOf(command)
-      return worded(common.profile, async () => {
-        refuseMissingScopes(scopes, signingIn(command) ? grantsAsked(command) : [])
-        const account = await accountEmail(accessToken, common.fetch ?? googleFetch, common.signal, events)
-        const saved = savedAccount(common.env, common.profile)
-        if (!signingIn(command) && saved && saved !== account)
-          throw new CliError("authentication_error", "the saved sign-in belongs to another account", {
-            reason: "profile.wrong-account",
-            next: "sign-in",
-          })
-        return {
-          id: account,
-          account: {
-            account,
-            grants: grantsOf(scopes),
-            access: {
-              provider: providerAccess(scopes),
-              wirecat: writesState(IDENTITY, common.env).on ? "on" : "off",
-            },
-          },
-        }
-      })
-    },
+    verify: verifyAccount,
     claim: (env, profile, account) => {
       const previous = savedAccount(env, profile)
       if (previous && previous !== account)

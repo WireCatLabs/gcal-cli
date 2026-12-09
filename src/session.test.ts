@@ -239,8 +239,15 @@ describe("session start", () => {
       access: { provider: "read" },
       verified: true,
     })
+    const offline = google()
+    expect(item((await gcal(["personal", "session", "status", "--json"], offline)).out)).toMatchObject({
+      access: { provider: "read", wirecat: "on" },
+      verified: false,
+    })
+    expect(offline.fetch).not.toHaveBeenCalled()
     const shown = await gcal(["personal", "session", "status"])
     expect(shown.err).toContain("does not run it; for write: gcal personal session start")
+    expect(shown.err.match(/sign-in is read-only/g)).toHaveLength(1)
   })
 
   it("--grant write stays accepted as the default, and status shows the write scope", async () => {
@@ -256,6 +263,7 @@ describe("session start", () => {
     )
     expect(item((await gcal(["personal", "session", "status", "--json"])).out)).toMatchObject({
       scopes: expect.arrayContaining([EVENTS_SCOPE]),
+      access: { provider: "read-write" },
     })
     expect(item((await gcal(["personal", "session", "status", "--check", "--json"], fake)).out)).toMatchObject({
       grants: ["write"],
