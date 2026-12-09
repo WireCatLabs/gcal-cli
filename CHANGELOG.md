@@ -2,6 +2,29 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
+## 0.46.0 — 09.12.2026
+
+### Added
+
+- **WireCat Desktop learns from gcal itself how to sign in for reading only.** The browser sign-in method in gcal's
+  manifest now names the words Desktop adds when changes are off (`--access read`) and the first gcal version that
+  takes them (0.42.0), as Desktop's catalog already does. Built on @wirecat/cli-base 3.5.0 (was 3.4.0).
+
+### Changed — may break callers
+
+- **`mcp add` installs a profile that may write without `--allow-writes`.** It says on stderr how many tools may
+  write and how to turn writes off. A script that relied on the refusal checks `potential_writes` in the answer.
+  `--allow-writes` is still accepted and does nothing. Built on @wirecat/cli-core
+  3.20.1 (was 3.19.2).
+
+### Fixed
+
+- **An MCP refusal before the run names its key again.** A command refused over MCP by a `deny` answers with the reason
+  `permission.level` and `details.permission`, as the terminal does, so an agent can tell which key to name. Built on
+  @wirecat/cli-core 3.20.2 (was 3.20.1).
+- **`deny` on a key a command always also checks now refuses that command** in the terminal, in the MCP catalogue
+  and on an MCP call, with the fix line, before anything is sent.
+
 ## 0.45.0 — 09.12.2026
 
 ### Added
