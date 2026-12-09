@@ -4,8 +4,8 @@ goal: Let an agent search and read events, and decide which changes it may make.
 steps:
   - run: gcal skill install
     why: This puts gcal's instructions where Claude Code, Codex and Gemini CLI look for them.
-  - run: gcal personal mcp add claude-code --allow-writes
-    why: This adds the server to Claude Code. `--allow-writes` says you know it offers commands that change events; the profile's permissions still decide each one.
+  - run: gcal personal mcp add claude-code
+    why: This adds the server to Claude Code and says how many of its tools may change events; the profile's permissions still decide each one.
   - run: gcal personal mcp check
     why: This starts the server once, as the agent will, and says whether the profile is signed in.
 look:

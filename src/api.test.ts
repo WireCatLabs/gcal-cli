@@ -1049,12 +1049,19 @@ describe("the events command keys hold on api calls", () => {
           content: { text: string }[]
         }
       const deleted = await tool("gcal_write", "api calendar-events-delete", { calendar_id: "primary", event_id: "e1" })
+      // cli-core refuses a denied alsoChecks key before gcal's own guard runs, naming the key only in its message.
+      const refusedFor = (key: string) => ({
+        code: "permission_error",
+        reason: "access.denied",
+        message: expect.stringMatching(
+          new RegExp(`denies ${key.replace(".", "\\.")} .*config set permissions\\.${key.replace(".", "\\.")} allow`),
+        ),
+      })
       expect(deleted.isError).toBe(true)
-      // cli-core may refuse before the run and add `sent: false`, so only the key is compared.
-      expect(JSON.parse(deleted.content[0]?.text ?? "").error.details).toMatchObject({ permission: "events.delete" })
+      expect(JSON.parse(deleted.content[0]?.text ?? "").error).toMatchObject(refusedFor("events.delete"))
       const listed = await tool("gcal_read", "api calendar-events-list", { calendar_id: "primary" })
       expect(listed.isError).toBe(true)
-      expect(JSON.parse(listed.content[0]?.text ?? "").error.details).toMatchObject({ permission: "events.list" })
+      expect(JSON.parse(listed.content[0]?.text ?? "").error).toMatchObject(refusedFor("events.list"))
       expect(fake.fetch).not.toHaveBeenCalled()
     } finally {
       await client.close()
