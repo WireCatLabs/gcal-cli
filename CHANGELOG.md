@@ -2,6 +2,14 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
+## 0.47.1 — 09.12.2026
+
+### Fixed
+
+- **`calendars people` takes a calendar as `calendars list` prints it.** Its number, its title or Google's id now all
+  work, as in `calendars sync`. Before, the number was refused. See
+  [share free/busy times](docs/usage.md#share-freebusy-times).
+
 ## 0.47.0 — 09.12.2026
 
 ### Added
