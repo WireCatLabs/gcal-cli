@@ -197,10 +197,11 @@ describe("meetings over Google Meet", () => {
     expect(existsSync(env.MESSAGING_STORE ?? "")).toBe(false)
   })
 
-  it("a sync refused for the grant leaves no Google Meet account, and the hint keeps the grants held", async () => {
+  it("a sign-in from before Meet came by default syncs no calls and names the plain sign-in, which adds it", async () => {
     const { gcal, env } = harness({ scopes: [CALENDAR_READ_SCOPE, EVENTS_SCOPE] })
     const synced = await gcal("personal", "meetings", "sync")
-    expect(synced.error.message).toMatch(/to fix: gcal personal session start --grant meetings$/)
+    expect(synced.error).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
+    expect(synced.error.message).toMatch(/to fix: gcal personal session start$/)
     expect(existsSync(env.MESSAGING_STORE ?? "")).toBe(false)
   })
 
@@ -645,7 +646,7 @@ describe("meetings create and update over Google Meet spaces", () => {
     const { gcal, meet, env } = harness({ scopes: [CALENDAR_READ_SCOPE, EVENTS_SCOPE, MEET_READ_SCOPE] })
     const refused = await gcal("personal", "meetings", "create", "--yes")
     expect(refused.error).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
-    expect(refused.error.message).toMatch(/to fix: gcal personal session start --grant meetings$/)
+    expect(refused.error.message).toMatch(/to fix: gcal personal session start$/)
     const update = await gcal(
       "personal",
       "meetings",
@@ -655,7 +656,7 @@ describe("meetings create and update over Google Meet spaces", () => {
       "moderation=true",
       "--yes",
     )
-    expect(update.error.message).toMatch(/to fix: gcal personal session start --grant meetings$/)
+    expect(update.error.message).toMatch(/to fix: gcal personal session start$/)
     expect(meet.calls).toEqual([])
     expect(existsSync(env.MESSAGING_STORE ?? "")).toBe(false)
   })
@@ -670,7 +671,7 @@ describe("meetings create and update over Google Meet spaces", () => {
     expect(meet.calls).toEqual([])
   })
 
-  it("a profile with no Google account is told to sign in with --grant meetings, write being the default", async () => {
+  it("a profile with no Google account is told to sign in, which asks for Meet by default", async () => {
     const { raw } = harness({ scopes: WRITES })
     const config = {
       WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
@@ -678,9 +679,9 @@ describe("meetings create and update over Google Meet spaces", () => {
     }
     const created = await raw(["personal", "meetings", "create", "--yes", "--json"], config)
     expect(created.code).not.toBe(0)
-    expect(created.err.join("\n")).toMatch(/session start --grant meetings\b(?!,)/)
+    expect(created.err.join("\n")).toMatch(/session start"/)
     const synced = await raw(["personal", "meetings", "sync", "--json"], config)
-    expect(synced.err.join("\n")).toMatch(/session start --grant meetings\b(?!,)/)
+    expect(synced.err.join("\n")).toMatch(/session start"/)
   })
 
   it("help lists the space settings with their values", async () => {

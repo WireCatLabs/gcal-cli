@@ -12,6 +12,7 @@ project that already holds drive's Desktop client, whose branding Google has app
    Desktop client.
 2. Open **APIs & Services → Library**, find **Google Calendar API**, and select **Enable**. Without it every call
    fails with `api.disabled`.
+3. Find **Google Meet API** there too and select **Enable**, so `meetings` commands work.
 
 ## 2. Check branding and audience
 
@@ -34,16 +35,19 @@ share this one project, so they share those 100 users too.
 
 ## 3. Declare the Calendar scopes
 
-Open **Data Access → Add or remove scopes**, add these four, and save. The Console shows the class of each scope in
+Open **Data Access → Add or remove scopes**, add these five, and save. The Console shows the class of each scope in
 that list; Google gives "reading events stored in Google Calendar" as an example of a sensitive scope
 ([sensitive scope verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification)).
+Google's Meet page lists both Meet scopes as sensitive
+([Meet scopes](https://developers.google.com/workspace/meet/api/guides/authenticate-authorize)).
 
 | Scope | When gcal asks for it |
 | --- | --- |
 | `https://www.googleapis.com/auth/calendar.readonly` | Every sign-in: sync, search, free/busy, calendar list |
 | `https://www.googleapis.com/auth/calendar.events` | Every sign-in unless `--access read`: create, change, delete events, answer invitations |
-| `https://www.googleapis.com/auth/calendar.acls` | `session start --grant sharing`: see and change who can see a calendar |
-| `https://www.googleapis.com/auth/meetings.space.readonly` | `session start --grant meetings`: read the Google Meet calls, who joined, the transcript and its Drive files |
+| `https://www.googleapis.com/auth/calendar.acls` | Every sign-in unless `--access read`: see and change who can see a calendar |
+| `https://www.googleapis.com/auth/meetings.space.readonly` | Every sign-in unless `--access read`, and `--access read --grant meetings`: read the Google Meet calls, who joined, the transcript and its Drive files |
+| `https://www.googleapis.com/auth/meetings.space.created` | Every sign-in unless `--access read`: make Google Meet rooms and change the ones gcal made |
 
 `openid` and `email` are asked for too; they are not sensitive. Keep drive's four scopes as they are.
 
@@ -56,7 +60,7 @@ one made before the change still refreshes until Google stops accepting the old 
 
 ## 5. Submit the data-access review
 
-Open **Verification Center**, and add the Calendar scopes to the data-access review. Google takes up to 10 days for
+Open **Verification Center**, and add the Calendar and Meet scopes to the data-access review. Google takes up to 10 days for
 sensitive scopes, and asks for no security assessment: that is for restricted scopes only
 ([verification requirements](https://support.google.com/cloud/answer/13464321)).
 
@@ -67,21 +71,24 @@ For each scope, a justification. Text to adapt:
 > for sync, search and free/busy; the narrower `calendar.events.readonly` cannot list calendars.
 > `calendar.events` lets the user create, change and delete events and answer invitations. The terminal prints
 > what each sign-in asks for before the browser opens, and the user chooses read-only with `--access read` (in WireCat
-> Desktop, by turning off "Allow changes"). `calendar.acls` is asked for only with `--grant sharing`, to see and change who can
-> see a calendar the user owns. `meetings.space.readonly` is asked for only with `--grant meetings`, to keep the
-> user's Google Meet calls beside their calendar events: when each call took place, who joined, its transcript and the
-> Drive ids of the files Meet made. No data goes to a WireCat server.
+> Desktop, by turning off "Allow changes"). `calendar.acls` lets the user see and change who can see a calendar the
+> user owns. `meetings.space.readonly` keeps the user's Google Meet calls beside their calendar events: when each call
+> took place, who joined, its transcript and the Drive ids of the files Meet made. `meetings.space.created` makes a
+> Google Meet room and changes the rooms gcal made, never the settings of the user's other calls. The user may untick
+> sharing and Meet on the consent screen and gcal still signs in. No data goes to a WireCat server.
 
 A demonstration video, unlisted on YouTube, in English. Google asks that it show the whole flow, including the OAuth
 grant, the app's name and branding, and the full consent screen with the exact scopes; the language selector on the
 consent screen set to English. Record:
 
-1. `gcal personal session start --grant sharing` in a terminal, and the browser that opens.
-2. The full consent screen, with the three Calendar permissions listed.
+1. `gcal personal session start` in a terminal, and the browser that opens.
+2. The full consent screen, with the three Calendar and two Meet permissions listed.
 3. `gcal personal sync`, then `gcal personal search events <a word>`: each scope in use.
 4. `gcal personal events create ...` and the new event in Google Calendar, for `calendar.events`.
 5. `gcal personal api call calendar.acl.list` on one calendar, for `calendar.acls`.
-6. `gcal personal session end`.
+6. `gcal personal meetings sync`, then `gcal personal meetings list`, for `meetings.space.readonly`.
+7. `gcal personal meetings create --yes` and the room it makes, for `meetings.space.created`.
+8. `gcal personal session end`.
 
 ## 6. After Google approves
 

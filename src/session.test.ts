@@ -26,6 +26,8 @@ const SECRET = "fixture-client-secret-5Lp1"
 const MARKERS = [ACCESS, REFRESHED, REFRESH, SECRET, "fixture-code"]
 const READ_ONLY = `openid https://www.googleapis.com/auth/userinfo.email ${CALENDAR_READ_SCOPE}`
 const GRANTED = `${READ_ONLY} ${EVENTS_SCOPE}`
+const EVERY = `${GRANTED} ${ACLS_SCOPE} ${MEET_READ_SCOPE} ${MEET_WRITE_SCOPE}`
+const ASKED = `openid email ${CALENDAR_READ_SCOPE} ${EVENTS_SCOPE} ${ACLS_SCOPE} ${MEET_READ_SCOPE} ${MEET_WRITE_SCOPE}`
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } })
@@ -145,9 +147,9 @@ describe("session start", () => {
     }
   })
 
-  it("signs in to read calendars and change events, remembers the account and registers the provider", async () => {
+  it("signs in to read calendars, change events, share calendars and use Meet, and registers the provider", async () => {
     const { gcal, env, opened, commands } = harness()
-    const fake = google()
+    const fake = google({ scope: EVERY })
     const file = clientFile()
     const started = await gcal(["personal", "session", "start", "--client-file", file, "--json"], fake)
     expect(started.code).toBe(0)
@@ -155,21 +157,29 @@ describe("session start", () => {
       profile: "personal",
       signed_in: true,
       account: "owner@example.com",
-      scopes: GRANTED.split(" "),
-      grants: ["write"],
+      scopes: EVERY.split(" "),
+      grants: ["write", "sharing", "meetings"],
       access: { provider: "read-write", wirecat: "on" },
     })
     expect(started.out.trim().split("\n")).toHaveLength(1)
     expect(started.err).toContain(
-      "Asking Google for: read your calendars, and create, change and delete events (calendar.events); " +
-        "read only: add --access read",
+      "Asking Google for: read your calendars, and create, change and delete events (calendar.events), and see and " +
+        "change who can see a calendar (calendar.acls), and read Google Meet calls, who joined, their transcripts " +
+        "and Drive files (meetings.space.readonly), and make Google Meet spaces and change the ones gcal made " +
+        "(meetings.space.created); sharing and Google Meet may be unticked on Google's page; read only: add " +
+        "--access read",
     )
+    const named = await gcal(
+      ["other", "session", "start", "--client-file", file, "--grant", "sharing", "--json"],
+      google({ email: "other@example.com", scope: EVERY }),
+    )
+    expect(named.err).toContain("; Google Meet may be unticked on Google's page; read only")
 
     // The entry reads the command's --json and opens no browser for it (WC-CMD-15).
     expect(commands[0]?.optsWithGlobals()).toMatchObject({ json: true })
     const authorize = new URL(opened[0] ?? "")
     expect(authorize.origin + authorize.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth")
-    expect(authorize.searchParams.get("scope")).toBe(`openid email ${CALENDAR_READ_SCOPE} ${EVENTS_SCOPE}`)
+    expect(authorize.searchParams.get("scope")).toBe(ASKED)
     expect(authorize.searchParams.get("scope")).not.toContain("auth/calendar ")
     expect(authorize.searchParams.get("access_type")).toBe("offline")
     expect(authorize.searchParams.get("code_challenge_method")).toBe("S256")
@@ -258,9 +268,7 @@ describe("session start", () => {
       fake,
     )
     expect(item(started.out)).toMatchObject({ grants: ["write"] })
-    expect(new URL(opened[0] ?? "").searchParams.get("scope")).toBe(
-      `openid email ${CALENDAR_READ_SCOPE} ${EVENTS_SCOPE}`,
-    )
+    expect(new URL(opened[0] ?? "").searchParams.get("scope")).toBe(ASKED)
     expect(item((await gcal(["personal", "session", "status", "--json"])).out)).toMatchObject({
       scopes: expect.arrayContaining([EVENTS_SCOPE]),
       access: { provider: "read-write" },
@@ -286,17 +294,28 @@ describe("session start", () => {
     expect(failure(both.err)).toMatchObject({ code: "validation_error" })
   })
 
-  it("--grant sharing asks for calendar.acls only, never the scope that empties calendars", async () => {
+  it("signs in when the account unticked sharing and Meet, which a later command names the sign-in for", async () => {
+    const { gcal } = harness()
+    const started = await gcal(["personal", "session", "start", "--client-file", clientFile(), "--json"], google())
+    expect(started.code, started.err).toBe(0)
+    expect(item(started.out)).toMatchObject({ grants: ["write"], access: { provider: "read-write" } })
+  })
+
+  it("--grant sharing fails the sign-in without calendar.acls, and never asks for the scope that empties calendars", async () => {
     const { gcal, opened } = harness()
-    const fake = google({ scope: `${GRANTED} ${ACLS_SCOPE}` })
     const started = await gcal(
       ["personal", "session", "start", "--client-file", clientFile(), "--grant", "sharing", "--json"],
-      fake,
+      google({ scope: `${GRANTED} ${ACLS_SCOPE}` }),
     )
     expect(item(started.out)).toMatchObject({ grants: ["write", "sharing"] })
-    expect(new URL(opened[0] ?? "").searchParams.get("scope")).toBe(
-      `openid email ${CALENDAR_READ_SCOPE} ${EVENTS_SCOPE} ${ACLS_SCOPE}`,
+    expect(new URL(opened[0] ?? "").searchParams.get("scope")).toBe(ASKED)
+    expect(new URL(opened[0] ?? "").searchParams.get("scope")).not.toContain("calendar.calendars")
+    const unticked = await gcal(
+      ["other", "session", "start", "--client-file", clientFile(), "--grant", "sharing", "--json"],
+      google({ email: "other@example.com" }),
     )
+    expect(failure(unticked.err)).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
+    expect(failure(unticked.err).message).toMatch(/to fix: gcal other session start$/)
   })
 
   it("a sign-in again keeps the grants held; only --access read drops write and sharing", async () => {
@@ -365,9 +384,7 @@ describe("session start", () => {
       google({ email: "other@example.com", scope: `${GRANTED} ${MEET_READ_SCOPE} ${MEET_WRITE_SCOPE}` }),
     )
     expect(item(both.out)).toMatchObject({ grants: ["write", "meetings"] })
-    expect(new URL(opened[1] ?? "").searchParams.get("scope")).toBe(
-      `openid email ${CALENDAR_READ_SCOPE} ${EVENTS_SCOPE} ${MEET_READ_SCOPE} ${MEET_WRITE_SCOPE}`,
-    )
+    expect(new URL(opened[1] ?? "").searchParams.get("scope")).toBe(ASKED)
     const noSpaces = await gcal(
       ["third", "session", "start", "--client-file", clientFile(), "--grant", "meetings", "--json"],
       google({ email: "third@example.com", scope: `${GRANTED} ${MEET_READ_SCOPE}` }),
@@ -375,14 +392,14 @@ describe("session start", () => {
     expect(failure(noSpaces.err)).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
     expect(failure(noSpaces.err).message).toContain(
       "leave every box ticked on Google's page; the owner runs the fix (a terminal, or WireCat Desktop); an agent " +
-        "shows this line and does not run it; to fix: gcal third session start --grant meetings",
+        "shows this line and does not run it; to fix: gcal third session start",
     )
     const unticked = await gcal(
       ["third", "session", "start", "--client-file", clientFile(), "--grant", "meetings", "--json"],
       google({ email: "third@example.com" }),
     )
     expect(failure(unticked.err)).toMatchObject({ code: "permission_error", reason: "oauth.scope-missing" })
-    expect(failure(unticked.err).message).toMatch(/to fix: gcal third session start --grant meetings$/)
+    expect(failure(unticked.err).message).toMatch(/to fix: gcal third session start$/)
   })
 
   it("refuses a sign-in where the account unticked write, and an unknown grant", async () => {

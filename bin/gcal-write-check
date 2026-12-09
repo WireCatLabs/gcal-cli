@@ -85,7 +85,7 @@ trap clean_up EXIT
 
 run gcal "$profile" session status --check --json || stop session "$failed"
 summary 'a.item.grants.includes("write")' <<<"$answer" ||
-  stop session "this profile has no write grant; run gcal $profile session start --grant write"
+  stop session "this profile has no write grant; run gcal $profile session start"
 echo "session: verified, write granted"
 
 run gcal "$profile" calendars list --json || stop calendar "$failed"

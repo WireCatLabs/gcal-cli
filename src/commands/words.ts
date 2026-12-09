@@ -19,14 +19,11 @@ const fixFor = (error: CliError, start: string): string | undefined => {
     case "oauth.scope-missing": {
       if (typeof grant !== "string") return undefined
       const asked = (typeof grants === "string" ? grants : grant).split(",").filter(Boolean)
-      const extras = asked.filter((one) => one !== "write" && one !== "read")
-      // A profile that holds no write keeps it that way: the line adds what is missing, it does not widen the rest.
-      // Sharing is a write grant, which `--access read` refuses, so needing it means a read-write sign-in.
-      const line = [
-        start,
-        ...(asked.includes("write") || asked.includes("sharing") ? [] : ["--access read"]),
-        ...(extras.length ? [`--grant ${extras.join(",")}`] : []),
-      ].join(" ")
+      // A read-write sign-in asks for every grant. A profile that holds no write keeps it that way: the line adds
+      // what is missing, it does not widen the rest. Sharing is a write grant, which `--access read` refuses.
+      const write = asked.includes("write") || asked.includes("sharing")
+      const extras = asked.filter((one) => one === "meetings")
+      const line = write ? start : [start, "--access read", ...(extras.length ? ["--grant meetings"] : [])].join(" ")
       // The line goes last so a reader can take everything after "to fix: " as the command.
       return `leave every box ticked on Google's page; ${OWNER_RUNS}; to fix: ${line}`
     }

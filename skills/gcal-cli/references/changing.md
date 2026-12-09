@@ -22,7 +22,7 @@ Make a change only when the owner asked for it. The rules in [SKILL.md](../SKILL
 ## Google Meet links
 
 `events create … --conference google-meet` gives the new event a Google Meet link (its `join_url`);
-`events update event:<id> --conference google-meet` adds one to an event that has none. Both need `--grant write`.
+`events update event:<id> --conference google-meet` adds one to an event that has none. Both need a sign-in without `--access read`.
 Meet rooms without an event are in [meet.md](meet.md).
 
 ## Quick add, import, repeating events

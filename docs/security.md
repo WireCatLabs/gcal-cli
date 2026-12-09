@@ -4,21 +4,22 @@ What WireCat CLIs share — the keyring, permissions, MCP and what never reaches
 [shared security page](https://wirecat.dev/en/docs/security). This page keeps only what is particular to `gcal`.
 
 `gcal` keeps its settings in `config.json` and its state in the folders `gcal doctor` shows. It talks only to Google,
-and asks for your email address, read access to Calendar and access to change events (`calendar.events`, never the
-full `calendar` scope that empties and deletes calendars). `session start --access read` leaves the events access
-out, `--grant sharing` adds who can see a calendar, and `--grant meetings` adds read access to your Google Meet calls:
-nothing more. Before the browser opens, `session start` prints what it asks for. The table is in [sign in to Google](usage.md#sign-in-to-google).
+and asks for your email address, read access to Calendar, access to change events (`calendar.events`, never the
+full `calendar` scope that empties and deletes calendars), who can see a calendar (`calendar.acls`), read access to
+your Google Meet calls (`meetings.space.readonly`) and the Meet rooms `gcal` makes (`meetings.space.created`): nothing
+more. You may untick sharing and Google Meet on Google's page. `session start --access read` asks for read access to
+Calendar alone, and `--access read --grant meetings` adds read access to your Google Meet calls. Before the browser opens, `session start` prints what it asks for. The table is in [sign in to Google](usage.md#sign-in-to-google).
 
 Google Meet participant names and transcripts are written by other people. `gcal` marks them untrusted for an agent,
 and keeps the Drive files Google made by their id only: it never downloads them.
 
-After `--grant sharing`, an agent over MCP shares your calendar without asking you, unless
+With the default sign-in, an agent over MCP shares your calendar without asking you, unless
 `permissions.api.calendar.acl` is `deny`. Sharing is `ask` by default, and over MCP no one is there to answer the
 question, so `ask` lets it run. An agent connected through `gcal personal mcp serve` can then share a calendar with
 any address, make it public, or remove someone. An agent cannot
 have Google mail the person it shares with: that needs `sharing.notify`, which is `deny`. It can still share in
 silence, with `--send-notifications false`. To decide every share yourself, run
-`gcal personal config set permissions.api.calendar.acl deny`, or sign in without `--grant sharing`.
+`gcal personal config set permissions.api.calendar.acl deny`, or untick sharing on Google's page at sign-in.
 
 Giving a calendar to another account and deleting a whole calendar are `deny` until you allow them. Giving one away
 also works only for a Google Workspace administrator, and only when the sign-in has a permission `gcal` does not ask

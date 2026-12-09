@@ -20,7 +20,7 @@ for something, open an [issue on GitHub](https://github.com/WireCatLabs/gcal-cli
   first.
 - **Prepare and get reminded.** `events prepare` gathers what you need for the next meeting. `events remind`, on a
   timer that `schedule` installs, tells you once about each meeting that starts soon, or runs your own program for it.
-- **Google Meet.** After `session start --grant meetings`, keep and read your Meet calls with who joined, the
+- **Google Meet.** Keep and read your Meet calls with who joined, the
   transcript and its Drive files, linked to the calendar event. `meetings create` makes a Meet room.
 - **Files.** `events export` and `events import` write and read `.ics` files.
 - **The whole API.** `gcal api` reaches every Google Calendar API method by name.

@@ -36,8 +36,8 @@ How the tests run, and what they never touch. The rules are the handbook's
   installed WireCat CLIs are on an older cli-core than this build: a newer store version would lock them out.
 - `bin/gcal-meet-check [--write] <profile>` is the owner's live check of Google Meet with the installed `gcal`: the
   live list, a sync, the store, one call in full, and with `--write` a room made and changed. It prints counts and
-  step names only, never a name, a transcript line or a link. Sign in first with `--grant meetings` (`--grant
-  write,meetings` for `--write`).
+  step names only, never a name, a transcript line or a link. Sign in first with the default `session
+  start`, or `--access read --grant meetings` without `--write`.
 
 ## The bundle a user installs
 
