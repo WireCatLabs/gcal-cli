@@ -2,13 +2,14 @@ import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { isCliError, memoryKeyring } from "@wirecat/cli-base"
+import { knownPermissionKeys } from "@wirecat/cli-core"
 import { describe, expect, it, vi } from "vitest"
 import { apiMethods } from "./api-methods.js"
-import { permissions } from "./config.js"
+import { permissions, RETIRED_PERMISSION_KEYS } from "./config.js"
 import { CALENDAR_READ_SCOPE, sessionStorage } from "./google.js"
 import { googleApi } from "./google-api.js"
-import { EVENTS_SCOPE } from "./grants.js"
-import { run } from "./program.js"
+import { ACLS_SCOPE, EVENTS_SCOPE } from "./grants.js"
+import { createProgram, run } from "./program.js"
 import { mcpClient } from "./testing/mcp.js"
 
 const ACCESS = "fixture-access-token-4Rt9"
@@ -18,8 +19,7 @@ const SECRET = "fixture-client-secret-2Hn6"
 const MARKERS = [ACCESS, REFRESH, REFRESHED, SECRET]
 const HOLIDAYS = "en.example#holiday@group.v.calendar.google.com"
 const CALENDAR = "https://www.googleapis.com/calendar/v3/"
-// Held by sign-ins of the unreleased build that asked for sharing.
-const ACLS = "https://www.googleapis.com/auth/calendar.acls"
+const ACLS = ACLS_SCOPE
 
 // Shapes from the Calendar API reference (Events: list, FreeBusy: query); every value is made up.
 const EVENTS = {
@@ -404,22 +404,229 @@ describe("writes", () => {
     expect(fake.fetch).not.toHaveBeenCalled()
   })
 
-  it.each([["api.calendar.acl"], ["sharing.notify"]])(
-    "a saved %s from an older gcal names the unset that removes it",
-    async (key) => {
-      const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
-      const config = { profiles: { personal: { permissions: { [key]: "deny" } } } }
-      writeFileSync(join(env.WCGCAL_CONFIG_DIR ?? "", "config.json"), JSON.stringify(config))
-      const fake = google()
-      const refused = await gcal(
-        ["personal", "api", "calendar-events-list", "--calendar-id", "primary", "--json"],
+  describe("calendars people: free/busy sharing", () => {
+    const SHARING = [CALENDAR_READ_SCOPE, EVENTS_SCOPE, ACLS_SCOPE]
+    const rule = (email: string, role: string) => ({
+      kind: "calendar#aclRule",
+      etag: '"1"',
+      id: `user:${email}`,
+      role,
+      scope: { type: "user", value: email },
+    })
+    const acl = (...items: unknown[]) => ({ kind: "calendar#acl", etag: '"2"', items })
+    /** Google's acl endpoints: list answers the rules, insert echoes the rule it made, delete answers 204. */
+    const sharingGoogle = (rules: unknown[]) =>
+      google((_url, init) => {
+        if (init?.method === "POST") {
+          const body = JSON.parse(String(init.body))
+          return json(rule(body.scope.value, body.role))
+        }
+        if (init?.method === "DELETE") return new Response(null, { status: 204 })
+        return json(acl(...rules))
+      })
+    const add = ["personal", "calendars", "people", "add", "primary", "anna@example.com", "--json"]
+    const allow = (gcal: ReturnType<typeof harness>["gcal"], verb: string) =>
+      gcal(["personal", "config", "set", `permissions.calendars.people.${verb}`, "allow"])
+
+    it("refuses add and remove by default, with the line that allows each, before any request", async () => {
+      const { gcal } = harness(["openid", "email", ...SHARING])
+      const fake = sharingGoogle([])
+      for (const verb of ["add", "remove"]) {
+        const refused = failure(
+          (
+            await gcal(
+              add.map((word) => (word === "add" ? verb : word)),
+              fake,
+            )
+          ).err,
+        )
+        expect(refused.code).toBe("permission_error")
+        expect(refused.message).toContain(`gcal personal config set permissions.calendars.people.${verb} allow`)
+      }
+      expect(fake.fetch).not.toHaveBeenCalled()
+    })
+
+    it("once allowed, shares free/busy only, and says so when the person already has it", async () => {
+      const { gcal } = harness(["openid", "email", ...SHARING])
+      expect((await allow(gcal, "add")).code).toBe(0)
+      const fake = sharingGoogle([rule("me@example.com", "owner")])
+      const shared = await gcal(add, fake)
+      expect(shared.code).toBe(0)
+      expect(answerOf(shared.out).item).toMatchObject({
+        who: "anna@example.com",
+        role: "freeBusyReader",
+        changed: true,
+      })
+      const insert = fake.requests.find(({ method }) => method === "POST")
+      expect(JSON.parse(insert?.body ?? "")).toEqual({
+        role: "freeBusyReader",
+        scope: { type: "user", value: "anna@example.com" },
+      })
+      expect(insert?.url.pathname).toBe("/calendar/v3/calendars/primary/acl")
+      expect(insert?.url.searchParams.get("sendNotifications")).toBe("true")
+
+      const again = sharingGoogle([rule("Anna@example.com", "freeBusyReader")])
+      expect(answerOf((await gcal(add, again)).out).item).toMatchObject({ changed: false })
+      expect(again.requests.map(({ method }) => method)).toEqual(["GET"])
+    })
+
+    it("never lowers or raises another role, and never removes one", async () => {
+      const { gcal } = harness(["openid", "email", ...SHARING])
+      await allow(gcal, "add")
+      await allow(gcal, "remove")
+      const fake = sharingGoogle([rule("anna@example.com", "writer")])
+      for (const verb of ["add", "remove"]) {
+        const refused = failure(
+          (
+            await gcal(
+              add.map((word) => (word === "add" ? verb : word)),
+              fake,
+            )
+          ).err,
+        )
+        expect(refused).toMatchObject({ code: "validation_error", reason: "sharing.other-role" })
+        expect(refused.message).toContain("writer")
+      }
+      expect(fake.requests.map(({ method }) => method)).toEqual(["GET", "GET"])
+    })
+
+    it("removes the free/busy rule by the id Google gave it", async () => {
+      const { gcal } = harness(["openid", "email", ...SHARING])
+      await allow(gcal, "remove")
+      const fake = sharingGoogle([rule("anna@example.com", "freeBusyReader")])
+      const removed = await gcal(
+        add.map((word) => (word === "add" ? "remove" : word)),
         fake,
       )
-      expect(refused.code).not.toBe(0)
-      expect(refused.err).toContain(`gcal personal config unset permissions.${key}`)
+      expect(answerOf(removed.out).item).toMatchObject({ who: "anna@example.com", changed: true })
+      const sent = fake.requests.find(({ method }) => method === "DELETE")
+      expect(sent?.url.pathname).toBe("/calendar/v3/calendars/primary/acl/user%3Aanna%40example.com")
+    })
+
+    it("at ask, shares only after the owner says yes at a terminal", async () => {
+      const { gcal, asked } = harness(["openid", "email", ...SHARING])
+      await gcal(["personal", "config", "set", "permissions.calendars.people.add", "ask"])
+      const declined = sharingGoogle([])
+      const typed = add.filter((word) => word !== "--json")
+      expect((await gcal(typed, declined, "n")).code).not.toBe(0)
+      expect(declined.requests.filter(({ method }) => method === "POST")).toEqual([])
+      const agreed = sharingGoogle([])
+      expect((await gcal(typed, agreed, "y")).code).toBe(0)
+      expect(agreed.requests.filter(({ method }) => method === "POST")).toHaveLength(1)
+      expect(asked).toHaveLength(2)
+    })
+
+    it.each([
+      ["by default", undefined, []],
+      ["at ask, with the server's --permission deny", "ask", ["--permission", "calendars.people.add=deny"]],
+    ])("refuses an agent over MCP %s, before Google is asked", async (_when, level, flags) => {
+      const { gcal, env, keyring } = harness(["openid", "email", ...SHARING])
+      if (level) await gcal(["personal", "config", "set", "permissions.calendars.people.add", level])
+      const fake = sharingGoogle([])
+      const { client } = await mcpClient({ env, keyring, fetch: fake.fetch }, flags)
+      try {
+        const refused = (await client.callTool({
+          name: "gcal_write",
+          arguments: { command: "calendars people add", arguments: { calendar: "primary", email: "anna@example.com" } },
+        })) as { isError?: boolean; content: { text: string }[] }
+        expect(refused.isError).toBe(true)
+        expect(refused.content[0]?.text).toContain("permission_error")
+        expect(fake.fetch).not.toHaveBeenCalled()
+      } finally {
+        await client.close()
+      }
+    })
+
+    it("refuses gcal's own calendar number and names Google's id to pass", async () => {
+      const { gcal } = harness(["openid", "email", ...SHARING])
+      const fake = sharingGoogle([])
+      const refused = failure((await gcal(["personal", "calendars", "people", "list", "3", "--json"], fake)).err)
+      expect(refused).toMatchObject({ code: "validation_error", reason: "sharing.store-calendar" })
+      expect(refused.message).toContain("external_id")
       expect(fake.fetch).not.toHaveBeenCalled()
-    },
-  )
+    })
+
+    it("lists who can see a calendar, filtered by role", async () => {
+      const { gcal } = harness(["openid", "email", ...SHARING])
+      const fake = sharingGoogle([rule("me@example.com", "owner"), rule("anna@example.com", "freeBusyReader")])
+      const listed = await gcal(
+        ["personal", "calendars", "people", "list", "primary", "role:freeBusyReader", "--json"],
+        fake,
+      )
+      expect(answerOf(listed.out).items).toEqual([{ type: "user", who: "anna@example.com", role: "freeBusyReader" }])
+    })
+
+    it("names the sign-in that adds sharing when the profile lacks it, and refuses a bad address", async () => {
+      const { gcal } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+      const fake = sharingGoogle([])
+      const missing = failure((await gcal(["personal", "calendars", "people", "list", "primary", "--json"], fake)).err)
+      expect(missing.reason).toBe("oauth.scope-missing")
+      expect(missing.message).toContain("gcal personal session start")
+      await allow(gcal, "add")
+      const bad = failure(
+        (
+          await gcal(
+            add.map((word) => (word === "anna@example.com" ? "anna" : word)),
+            fake,
+          )
+        ).err,
+      )
+      expect(bad.reason).toBe("sharing.bad-email")
+      expect(fake.fetch).not.toHaveBeenCalled()
+    })
+
+    it("keeps no retired key among the keys a command checks", () => {
+      const known = knownPermissionKeys(createProgram(), permissions)
+      expect([...RETIRED_PERMISSION_KEYS].filter((key) => known.has(key))).toEqual([])
+    })
+  })
+
+  describe("a sharing key saved from 0.46.0's docs", () => {
+    const saved = (env: NodeJS.ProcessEnv, config: unknown) =>
+      writeFileSync(join(env.WCGCAL_CONFIG_DIR ?? "", "config.json"), JSON.stringify(config))
+    const list = ["personal", "api", "calendar-events-list", "--calendar-id", "primary", "--json"]
+
+    it.each([["api.calendar.acl"], ["api.calendar.acl.insert"], ["sharing.notify"]])(
+      "%s is ignored with a warning that names the unset",
+      async (key) => {
+        const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+        saved(env, { profiles: { personal: { permissions: { [key]: "deny" } } } })
+        const fake = google()
+        const listed = await gcal(list, fake)
+        expect(listed.code).toBe(0)
+        expect(fake.fetch).toHaveBeenCalled()
+        expect(listed.err).toContain(`permissions.${key} is ignored`)
+        expect(listed.err).toContain(`gcal personal config unset permissions.${key}`)
+      },
+    )
+
+    it("is ignored under defaults too, and the warning names --defaults", async () => {
+      const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+      saved(env, { defaults: { permissions: { "sharing.notify": "deny" } } })
+      const listed = await gcal(list, google())
+      expect(listed.code).toBe(0)
+      expect(listed.err).toContain("gcal config unset --defaults permissions.sharing.notify")
+    })
+
+    it("still refuses a typo and a new config set of a sharing key", async () => {
+      const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+      saved(env, { profiles: { personal: { permissions: { "sharing.notfy": "deny" } } } })
+      const fake = google()
+      expect((await gcal(list, fake)).code).not.toBe(0)
+      expect(fake.fetch).not.toHaveBeenCalled()
+      saved(env, {})
+      expect((await gcal(["personal", "config", "set", "permissions.sharing.notify", "deny"])).code).not.toBe(0)
+    })
+
+    it("goes away after the unset the warning names", async () => {
+      const { gcal, env } = harness(["openid", "email", CALENDAR_READ_SCOPE, EVENTS_SCOPE])
+      saved(env, { profiles: { personal: { permissions: { "sharing.notify": "deny" } } } })
+      const unset = await gcal(["personal", "config", "unset", "permissions.sharing.notify"])
+      expect(unset.code).toBe(0)
+      expect(unset.err).not.toContain("is ignored")
+      expect((await gcal(list, google())).err).not.toContain("is ignored")
+    })
+  })
 
   it("takes config set permissions.api deny, and then refuses api call and every generated method", async () => {
     const { gcal } = harness()

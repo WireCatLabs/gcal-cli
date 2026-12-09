@@ -45,6 +45,7 @@ Google's Meet page lists both Meet scopes as sensitive
 | --- | --- |
 | `https://www.googleapis.com/auth/calendar.readonly` | Every sign-in: sync, search, free/busy, calendar list |
 | `https://www.googleapis.com/auth/calendar.events` | Every sign-in unless `--access read`: create, change, delete events, answer invitations |
+| `https://www.googleapis.com/auth/calendar.acls` | Every sign-in unless `--access read`: see who can see a calendar, and share its free/busy times with a person or stop |
 | `https://www.googleapis.com/auth/meetings.space.readonly` | Every sign-in unless `--access read`, and `--access read --grant meetings`: read the Google Meet calls, who joined, the transcript and its Drive files |
 | `https://www.googleapis.com/auth/meetings.space.created` | Every sign-in unless `--access read`: make Google Meet rooms and change the ones gcal made |
 
@@ -70,22 +71,29 @@ For each scope, a justification. Text to adapt:
 > for sync, search and free/busy; the narrower `calendar.events.readonly` cannot list calendars.
 > `calendar.events` lets the user create, change and delete events and answer invitations. The terminal prints
 > what each sign-in asks for before the browser opens, and the user chooses read-only with `--access read` (in WireCat
-> Desktop, by turning off "Allow changes"). `meetings.space.readonly` keeps the user's Google Meet calls beside their calendar events: when each call
+> Desktop, by turning off "Allow changes"). `calendar.acls` lets the user see who can see a calendar they own and
+> share its free/busy times with a person they name, so colleagues can find a time to meet. gcal grants only the
+> free/busy role, which shows when the user is busy and never an event's title or details; it never grants, lowers or
+> removes any other role. There is no narrower Google scope for this, so gcal's code enforces the limit, and sharing
+> is refused until the user allows it in gcal's settings. `meetings.space.readonly` keeps the user's Google Meet calls beside their calendar events: when each call
 > took place, who joined, its transcript and the Drive ids of the files Meet made. `meetings.space.created` makes a
 > Google Meet room and changes the rooms gcal made, never the settings of the user's other calls. The user may untick
-> Meet on the consent screen and gcal still signs in. gcal never asks to see or change who can see a calendar. No data goes to a WireCat server.
+> sharing and Meet on the consent screen and gcal still signs in. No data goes to a WireCat server.
 
 A demonstration video, unlisted on YouTube, in English. Google asks that it show the whole flow, including the OAuth
 grant, the app's name and branding, and the full consent screen with the exact scopes; the language selector on the
 consent screen set to English. Record:
 
 1. `gcal personal session start` in a terminal, and the browser that opens.
-2. The full consent screen, with the two Calendar and two Meet permissions listed.
+2. The full consent screen, with the three Calendar and two Meet permissions listed.
 3. `gcal personal sync`, then `gcal personal search events <a word>`: each scope in use.
 4. `gcal personal events create ...` and the new event in Google Calendar, for `calendar.events`.
-5. `gcal personal meetings sync`, then `gcal personal meetings list`, for `meetings.space.readonly`.
-6. `gcal personal meetings create --yes` and the room it makes, for `meetings.space.created`.
-7. `gcal personal session end`.
+5. For `calendar.acls`: `gcal personal config set permissions.calendars.people.add allow`, then
+   `gcal personal calendars people add primary <a test account>`, then `gcal personal calendars people list primary`,
+   and Google Calendar's sharing settings showing that account with "See only free/busy (hide details)".
+6. `gcal personal meetings sync`, then `gcal personal meetings list`, for `meetings.space.readonly`.
+7. `gcal personal meetings create --yes` and the room it makes, for `meetings.space.created`.
+8. `gcal personal session end`.
 
 ## 6. After Google approves
 

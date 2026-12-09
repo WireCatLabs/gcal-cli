@@ -1,4 +1,7 @@
 {
+  "calendars people list": "read",
+  "calendars people add": "write",
+  "calendars people remove": "write",
   "api list": "read",
   "api show": "read",
   "api calendar-calendar-list-delete": "write",

@@ -193,8 +193,8 @@ More: [settings and permissions](https://wirecat.dev/en/docs/gcal/configuration)
 
 No command, error, log or run record shows a token or the client secret. A meeting's passcode or PIN is never
 stored, and a join link is kept without its query string. Meet participant names and transcripts are marked as
-untrusted for an agent. `gcal` never reads or changes who can see a calendar, so neither you nor an agent can share
-one through it.
+untrusted for an agent. `gcal` shares a calendar's free/busy times only, never an event's title or details, and only
+after you allow it: `calendars people add` and `remove` are `deny` until you run the line the refusal names.
 
 More: [security](https://wirecat.dev/en/docs/gcal/security) · Report a vulnerability:
 [SECURITY.md](https://github.com/WireCatLabs/gcal-cli/blob/main/SECURITY.md)

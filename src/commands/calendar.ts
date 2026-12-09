@@ -15,6 +15,7 @@ import { Command } from "commander"
 import { configuration, permissions, writeKeys } from "../config.js"
 import { IDENTITY } from "../identity.js"
 import { CONFERENCES } from "../meet/ids.js"
+import { calendarPeopleCommand } from "./calendar-people.js"
 import { type StoreRows, storeFor } from "./open-store.js"
 import type { GcalEnvironment } from "./session.js"
 import { OWNER_RUNS, signInWords, wordedApi } from "./words.js"
@@ -147,5 +148,6 @@ export const calendarCommands = (): Command[] => {
     writes: { quickAdd: true, move: true, importEvent: true, conferences: CONFERENCES },
   })
   for (const group of holder.commands) if (group.commands.length) annotate(group, { effects: NO_EFFECTS })
+  holder.commands.find((group) => group.name() === "calendars")?.addCommand(calendarPeopleCommand())
   return [...holder.commands]
 }

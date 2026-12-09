@@ -107,9 +107,12 @@ A few calls need one more key:
 - Deleting an event, or patching it to `cancelled`, also needs `events.delete.series` when the event repeats: `gcal`
   reads the event from Google first to find out.
 
-`gcal` has no key for sharing a calendar, because it has no command that shares one. A `permissions.sharing.notify`
-or `permissions.api.calendar.acl` key saved by an older `gcal` stops every command until you remove it: the refusal
-names the `config unset` line to run.
+Sharing a calendar's free/busy times has its own keys, `calendars.people.add` and `calendars.people.remove`, both
+`deny` by default because another person sees the result. Set one to `allow`, or to `ask` to confirm each share in a
+terminal. With `ask`, an agent over MCP and a command with `--yes` share without a question, so keep agents out with
+`mcp serve --permission calendars.people.add=deny --permission calendars.people.remove=deny`. A `permissions.sharing.notify` or `permissions.api.calendar.acl` key saved by an older `gcal` does nothing.
+Each command prints a warning that names the `config unset` line that removes it, for example
+`gcal personal config unset permissions.sharing.notify`.
 
 These defaults only become stricter against a broader key: `permissions.api allow` keeps both the question and the
 `deny`. To change one, set that method's own key, such as `permissions.api.calendar.calendars.clear ask`. A key that

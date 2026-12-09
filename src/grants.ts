@@ -12,16 +12,18 @@ export const MEET_READ_SCOPE = "https://www.googleapis.com/auth/meetings.space.r
  */
 export const MEET_WRITE_SCOPE = "https://www.googleapis.com/auth/meetings.space.created"
 
-export const GRANTS = ["write", "meetings"] as const
-export type Grant = (typeof GRANTS)[number]
 /**
- * Never asked for again, so private events cannot leak through a shared calendar. A sign-in that still holds its scope
- * keeps working: gcal just never uses it.
+ * Who can see a calendar. Google offers no narrower scope: this one may grant any role, so gcal's own commands grant
+ * free/busy alone (`src/sharing.ts`). Not `calendar.calendars`, which also empties and deletes them.
  */
-export const REMOVED_GRANTS = ["sharing"] as const
+export const ACLS_SCOPE = "https://www.googleapis.com/auth/calendar.acls"
+
+export const GRANTS = ["write", "sharing", "meetings"] as const
+export type Grant = (typeof GRANTS)[number]
 /** The read scope stays beside it: listing calendars needs it, and `calendar.events` does not cover that. */
 export const GRANT_SCOPES: Record<Grant, string> = {
   write: EVENTS_SCOPE,
+  sharing: ACLS_SCOPE,
   meetings: MEET_READ_SCOPE,
 }
 
@@ -39,7 +41,7 @@ export const ACCESS_LEVELS = ["read", "write"] as const
 export type Access = (typeof ACCESS_LEVELS)[number]
 
 /** The grants that change something at Google; `--access read` asks for none of them. */
-export const WRITE_GRANTS: readonly Grant[] = ["write"]
+export const WRITE_GRANTS: readonly Grant[] = ["write", "sharing"]
 
 /**
  * What a sign-in asks for: every grant unless `--access read`, which asks only for meetings, when named or held. A new
@@ -51,8 +53,8 @@ export const grantsToAsk = (access: Access, named: readonly Grant[], held: reado
   )
 
 /**
- * The grants a sign-in fails without. Meetings come with write unasked, and the owner may untick them on Google's
- * page, a held one too; a command that needs them later names the sign-in that adds them.
+ * The grants a sign-in fails without. Sharing and meetings come with write unasked, and the owner may untick them on
+ * Google's page, a held one too; a command that needs one later names the sign-in that adds it.
  */
 export const grantsToRequire = (asked: readonly Grant[], named: readonly Grant[]): Grant[] =>
   asked.filter((grant) => grant === "write" || named.includes(grant))
@@ -63,10 +65,11 @@ export const providerAccess = (scopes: readonly string[] | undefined): "read" | 
 
 const WHAT: Record<Grant, string> = {
   write: "create, change and delete events (calendar.events)",
+  sharing: "share a calendar's free/busy times with people you name (calendar.acls)",
   meetings: "read Google Meet calls, who joined, their transcripts and Drive files (meetings.space.readonly)",
 }
 
-const UNTICKED: Record<Grant, string> = { write: "events", meetings: "Google Meet" }
+const UNTICKED: Record<Grant, string> = { write: "events", sharing: "sharing", meetings: "Google Meet" }
 
 /** The line `session start` prints before the browser opens, so the owner knows what the consent screen will ask. */
 export const askingWords = (grants: readonly Grant[], required: readonly Grant[] = grants): string => {

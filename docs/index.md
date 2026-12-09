@@ -5,8 +5,8 @@ the AI agent you already use, such as Claude Code or Codex, a copy of your calen
 no network. The transcripts of your Meet calls stay with you too, after Google deletes them.
 
 Ask "What is on this week, and what clashes?", "When can I meet Ana for 30 minutes?" or "What did we decide on the
-last call with her?". `gcal` asks Google to read your calendars, change events and use Google Meet
-(`--access read` for read-only),
+last call with her?". `gcal` asks Google to read your calendars, change events, share their free/busy times
+and use Google Meet (`--access read` for read-only),
 and its permissions decide what an agent may change.
 
 **On this page:**

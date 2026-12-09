@@ -42,7 +42,6 @@ import {
   grantsToRequire,
   MEET_WRITE_SCOPE,
   providerAccess,
-  REMOVED_GRANTS,
   scopesFor,
   WRITE_GRANTS,
 } from "../grants.js"
@@ -85,13 +84,6 @@ const isGrant = (value: string): value is Grant => GRANTS.some((grant) => grant 
 const grantList = (raw: string): Grant[] => {
   const values = raw.split(",").map((value) => value.trim())
   const unknown = values.filter((value) => !isGrant(value))
-  const removed = REMOVED_GRANTS.filter((grant) => unknown.includes(grant))
-  if (removed.length)
-    throw new CliError(
-      "validation_error",
-      `--grant ${removed.join(", ")} was removed: gcal no longer asks for or changes who can see a calendar, so ` +
-        `private events cannot leak; --grant takes ${GRANTS.join(", ")}`,
-    )
   if (unknown.length)
     throw new CliError("validation_error", `--grant takes ${GRANTS.join(", ")}; got ${unknown.join(", ")}`)
   return [...new Set(values.filter(isGrant))]
@@ -112,15 +104,15 @@ const START_OPTIONS = [
   ),
   new Option(
     "--access <level>",
-    "write (the default): read calendars, create, change and delete events and answer invitations, read Google " +
-      "Meet calls and make Google Meet spaces; read: read calendars only",
+    "write (the default): read calendars, create, change and delete events and answer invitations, share a " +
+      "calendar's free/busy times, read Google Meet calls and make Google Meet spaces; read: read calendars only",
   )
     .choices(ACCESS_LEVELS)
     .default("write"),
   new Option(
     "--grant <scopes>",
-    "fail the sign-in unless Google grants these, comma-separated: write, meetings. Write access asks for " +
-      "both; with --access read, meetings adds read access to Google Meet calls, who joined, their transcripts " +
+    "fail the sign-in unless Google grants these, comma-separated: write, sharing, meetings. Write access asks for " +
+      "all three; with --access read, meetings adds read access to Google Meet calls, who joined, their transcripts " +
       "and Drive files. Grants the profile holds are kept",
   ).argParser(grantList),
 ]
@@ -130,7 +122,7 @@ const startOptions = (command: Command) => {
   return { access, named: grant }
 }
 
-/** Everything unless `--access read`, which leaves write out; meetings when named or held. */
+/** Everything unless `--access read`, which leaves write and sharing out; meetings when named or held. */
 const grantsAsked = (command: Command): Grant[] => {
   const { access, named } = startOptions(command)
   const writes = named.filter((one) => WRITE_GRANTS.includes(one))

@@ -73,8 +73,8 @@ gcal session start [options]
 | `--answer-stdin` | with --json and no terminal: print each question as a `needs` line on stderr and read its answer, one line, from stdin. |
 | `--client-file <file>` | your own Desktop app OAuth client JSON; without it, WireCat's app. |
 | `--client-id <id>` | your own Desktop app OAuth client ID, used instead of WireCat's; its secret comes from WCGCAL_GOOGLE_CLIENT_SECRET. |
-| `--access <level>` | write (the default): read calendars, create, change and delete events and answer invitations, read Google Meet calls and make Google Meet spaces; read: read calendars only. One of: `read`, `write`. Default: `write`. |
-| `--grant <scopes>` | fail the sign-in unless Google grants these, comma-separated: write, meetings. Write access asks for both; with --access read, meetings adds read access to Google Meet calls, who joined, their transcripts and Drive files. Grants the profile holds are kept. |
+| `--access <level>` | write (the default): read calendars, create, change and delete events and answer invitations, share a calendar's free/busy times, read Google Meet calls and make Google Meet spaces; read: read calendars only. One of: `read`, `write`. Default: `write`. |
+| `--grant <scopes>` | fail the sign-in unless Google grants these, comma-separated: write, sharing, meetings. Write access asks for all three; with --access read, meetings adds read access to Google Meet calls, who joined, their transcripts and Drive files. Grants the profile holds are kept. |
 
 **Example:** `gcal personal session start`, `gcal personal session start --no-browser`, `gcal personal session start --json --answer-stdin`
 
@@ -256,6 +256,65 @@ gcal calendars busy [query] [options]
 **Returns:** calendar busy — starts_at, ends_at, timezone, calendars, starts_at_local, ends_at_local, slots, unknown; every field: gcal commands info calendars busy
 
 **Example:** `gcal personal calendars busy person:ana@example.com --json`, `gcal personal calendars busy starts_at>=2026-11-02 ends_at<=2026-11-06 person:ana@example.com --duration-minutes 30 --hours 10:00-16:00`
+
+### `gcal calendars people`
+
+who can see a calendar
+
+#### `gcal calendars people list`
+
+list who can see this calendar and how much, as Google has it
+
+```sh
+gcal calendars people list <calendar> [query]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `calendar` | required | Google's id of the calendar: primary for your own, or the external_id calendars list prints. |
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+**Returns:** calendar access — type, who, role; every field: gcal commands info calendars people list
+
+**Example:** `gcal personal calendars people list primary role:freeBusyReader --json`
+
+#### `gcal calendars people add`
+
+share this calendar's free/busy times with a person, never its events' details
+
+**Changes something in the service.**
+
+```sh
+gcal calendars people add <calendar> <email>
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `calendar` | required | Google's id of the calendar: primary for your own, or the external_id calendars list prints. |
+| `email` | required | the person's email address. |
+
+**Returns:** calendar access — type, who, role, calendar, changed; every field: gcal commands info calendars people add
+
+**Example:** `gcal personal calendars people add primary anna@example.com --json`
+
+#### `gcal calendars people remove`
+
+stop sharing this calendar's free/busy times with a person
+
+**Changes something in the service.**
+
+```sh
+gcal calendars people remove <calendar> <email>
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `calendar` | required | Google's id of the calendar: primary for your own, or the external_id calendars list prints. |
+| `email` | required | the person's email address. |
+
+**Returns:** calendar access — type, who, role, calendar, changed; every field: gcal commands info calendars people remove
+
+**Example:** `gcal personal calendars people remove primary anna@example.com --json`
 
 ## `gcal sync`
 

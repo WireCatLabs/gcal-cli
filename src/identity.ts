@@ -32,11 +32,11 @@ export const DESKTOP: ManifestIdentity & { hosts: readonly string[] } = {
   syncs: "calendar events and Google Meet calls",
   signIn: {
     gives:
-      "Lets your agent read your Google calendars, create, change and delete events, and read and make Google Meet " +
-      "calls; read-only is an option.",
+      "Lets your agent read your Google calendars, create, change and delete events, share a calendar's free/busy " +
+      "times, and read and make Google Meet calls; read-only is an option.",
     asks:
-      "Google asks you to sign in and allow reading your calendars, changing their events and Google Meet, or " +
-      "reading your calendars only.",
+      "Google asks you to sign in and allow reading your calendars, changing their events, sharing them and Google " +
+      "Meet, or reading your calendars only.",
     methods: [
       {
         id: "browser",
