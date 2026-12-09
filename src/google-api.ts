@@ -4,15 +4,7 @@ import { type EventSink, googleError, providerRequest } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { type ApiContract, CALENDAR, operationOf, validateRequest } from "./api-contract.js"
 import { validateApiParams } from "./api-methods.js"
-import {
-  ACLS_SCOPE,
-  EVENTS_SCOPE,
-  type Grant,
-  grantMissing,
-  grantsOf,
-  MEET_READ_SCOPE,
-  MEET_WRITE_SCOPE,
-} from "./grants.js"
+import { EVENTS_SCOPE, type Grant, grantMissing, grantsOf, MEET_READ_SCOPE, MEET_WRITE_SCOPE } from "./grants.js"
 
 const MAX_BYTES = 50 * 1024 * 1024
 const TIMEOUT_MS = 30_000
@@ -71,7 +63,6 @@ const GRANT_OF: [scope: string, grant: Grant | Grant[], what: (scopes: readonly 
     "write",
     () => "this method changes Google Calendar events, and this profile signed in with read access only",
   ],
-  [ACLS_SCOPE, "sharing", (scopes) => `this method reads or changes who can see a calendar (${scopeNames(scopes)})`],
   [MEET_READ_SCOPE, "meetings", () => "this profile signed in without access to Google Meet"],
   [MEET_WRITE_SCOPE, ["write", "meetings"], () => "this method makes or changes a Google Meet space"],
 ]

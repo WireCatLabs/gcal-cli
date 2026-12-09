@@ -1,12 +1,6 @@
 {
   "api list": "read",
   "api show": "read",
-  "api calendar-acl-delete": "write",
-  "api calendar-acl-get": "read",
-  "api calendar-acl-insert": "write",
-  "api calendar-acl-list": "read",
-  "api calendar-acl-patch": "write",
-  "api calendar-acl-update": "write",
   "api calendar-calendar-list-delete": "write",
   "api calendar-calendar-list-get": "read",
   "api calendar-calendar-list-insert": "write",

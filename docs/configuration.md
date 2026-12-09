@@ -51,14 +51,9 @@ Without a setting of yours:
 - A method that deletes, such as `calendar.events.delete` or `calendar.calendarList.delete`, is `ask`. At a terminal
   `gcal` asks before it calls Google; in a script, add `--yes`. Over MCP there is no one to ask, so `ask` lets the
   command run.
-- Sharing a calendar (`calendar.acl.insert`, `patch`, `update`, `delete`) is `ask`. Over MCP, with the default
-  sign-in, an agent therefore shares your calendar with anyone without asking you. Set `permissions.api.calendar.acl deny` to decide every share
-  yourself.
 - Deleting a whole calendar (`calendar.calendars.delete`) and giving it to another account
   (`calendar.calendars.transferOwnership`) are `deny`: neither can be undone. Set the key to `ask` or `allow` to let
   them run.
-- `sharing.notify`, letting Google mail the person a calendar is shared with, is `deny`. Google sends that mail
-  unless `sendNotifications` is `false`, so while the key is `deny` a share must say `--send-notifications false`.
 - Emptying a calendar (`calendar.calendars.clear`, every event of the main calendar) is `deny`, and never offered over
   MCP.
 - The event writes that are easy to undo go ahead without a question: `events create`, `update`, `move` and `respond`
@@ -74,7 +69,6 @@ such as `events.create`, and a write asks you once even when several of its keys
 
 ```sh
 gcal personal config set permissions.events.notify allow     # let --notify mail attendees
-gcal personal config set permissions.sharing.notify allow    # let a share mail the person it is shared with
 gcal personal config set permissions.events.create ask       # be asked before each new event
 ```
 
@@ -112,9 +106,10 @@ A few calls need one more key:
   also needs `events.notify`.
 - Deleting an event, or patching it to `cancelled`, also needs `events.delete.series` when the event repeats: `gcal`
   reads the event from Google first to find out.
-- Sharing a calendar (`calendar.acl.insert`, `patch`, `update`) also needs `sharing.notify` unless the call passes
-  `--send-notifications false` (`"sendNotifications": false` in `api call --params`); `gcal` never adds it for you.
-  Removing access (`calendar.acl.delete`) mails nobody, so it needs no extra key.
+
+`gcal` has no key for sharing a calendar, because it has no command that shares one. A `permissions.sharing.notify`
+or `permissions.api.calendar.acl` key saved by an older `gcal` stops every command until you remove it: the refusal
+names the `config unset` line to run.
 
 These defaults only become stricter against a broader key: `permissions.api allow` keeps both the question and the
 `deny`. To change one, set that method's own key, such as `permissions.api.calendar.calendars.clear ask`. A key that

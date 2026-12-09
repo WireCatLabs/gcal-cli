@@ -30,8 +30,8 @@ connection keeps working as before.
 - **Whoever logs in reads your calendar.** Events, their descriptions, attendees and the people you meet. The login
   needs the login code from your terminal.
 - **Profile permissions decide what the app may change.** Over MCP there is no one to ask, so a permission set to
-  `ask` lets the command run. By default that includes creating, changing and deleting events, and sharing a calendar
-  with anyone ([permissions](configuration.md#permissions)). The app's own approval is separate and depends on its
+  `ask` lets the command run. By default that includes creating, changing and deleting events
+  ([permissions](configuration.md#permissions)). The app's own approval is separate and depends on its
   settings. A change also needs the Google write grant: a profile signed in with `--access read` only reads
   ([sign in](usage.md#sign-in-to-google)).
 - **The computer that runs `gcal` must stay on.** To use it from a phone, run all of this on a small server that is
@@ -157,10 +157,11 @@ only for this server process:
 
 ```sh
 gcal personal mcp serve --http --public-url https://laptop.example-tailnet.ts.net --permission api=readonly
-gcal personal mcp serve --http --public-url https://laptop.example-tailnet.ts.net --permission api.calendar.acl=deny
+gcal personal mcp serve --http --public-url https://laptop.example-tailnet.ts.net --permission api.calendar.events.delete=deny
 ```
 
-`api=readonly` refuses every change, events included; `api.calendar.acl=deny` keeps the app from sharing a calendar.
+`api=readonly` refuses every change, events included. `api.calendar.events.delete=deny` keeps the app from deleting
+an event.
 An override only tightens: it never loosens the profile's level. To allow more, change the profile's permissions
 ([settings](configuration.md#permissions)). `WCGCAL_READ_ONLY=1` in the server's environment, or
 `mcp serve --read-only`, also refuses every change.

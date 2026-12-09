@@ -158,30 +158,6 @@ export const metadata = {
       "https://www.googleapis.com/auth/calendar.events",
       "https://www.googleapis.com/auth/calendar.events.owned",
     ],
-    "calendar.acl.patch": ["https://www.googleapis.com/auth/calendar", "https://www.googleapis.com/auth/calendar.acls"],
-    "calendar.acl.update": [
-      "https://www.googleapis.com/auth/calendar",
-      "https://www.googleapis.com/auth/calendar.acls",
-    ],
-    "calendar.acl.list": [
-      "https://www.googleapis.com/auth/calendar",
-      "https://www.googleapis.com/auth/calendar.acls",
-      "https://www.googleapis.com/auth/calendar.acls.readonly",
-    ],
-    "calendar.acl.delete": [
-      "https://www.googleapis.com/auth/calendar",
-      "https://www.googleapis.com/auth/calendar.acls",
-    ],
-    "calendar.acl.insert": [
-      "https://www.googleapis.com/auth/calendar",
-      "https://www.googleapis.com/auth/calendar.acls",
-    ],
-    "calendar.acl.get": [
-      "https://www.googleapis.com/auth/calendar",
-      "https://www.googleapis.com/auth/calendar.acls",
-      "https://www.googleapis.com/auth/calendar.acls.readonly",
-      "https://www.googleapis.com/auth/calendar.readonly",
-    ],
     "calendar.settings.list": [
       "https://www.googleapis.com/auth/calendar",
       "https://www.googleapis.com/auth/calendar.readonly",
@@ -199,7 +175,13 @@ export const metadata = {
     "calendar.calendarList.watch: excluded — needs a public HTTPS address to receive Google's notifications, which a local CLI does not have",
     "calendar.events.watch: excluded — needs a public HTTPS address to receive Google's notifications, which a local CLI does not have",
     "calendar.channels.stop: excluded — stops a notification channel, and gcal never opens one",
-    "calendar.acl.watch: excluded — needs a public HTTPS address to receive Google's notifications, which a local CLI does not have",
+    "calendar.acl.patch: excluded — gcal never reads or changes who can see a calendar, so private events cannot leak through it",
+    "calendar.acl.update: excluded — gcal never reads or changes who can see a calendar, so private events cannot leak through it",
+    "calendar.acl.list: excluded — gcal never reads or changes who can see a calendar, so private events cannot leak through it",
+    "calendar.acl.delete: excluded — gcal never reads or changes who can see a calendar, so private events cannot leak through it",
+    "calendar.acl.insert: excluded — gcal never reads or changes who can see a calendar, so private events cannot leak through it",
+    "calendar.acl.watch: excluded — gcal never reads or changes who can see a calendar, so private events cannot leak through it",
+    "calendar.acl.get: excluded — gcal never reads or changes who can see a calendar, so private events cannot leak through it",
     "calendar.settings.watch: excluded — needs a public HTTPS address to receive Google's notifications, which a local CLI does not have",
   ],
   services: {

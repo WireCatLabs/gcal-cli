@@ -52,7 +52,7 @@ it("pins gcal's own MCP commands, and offers neither api call nor clearing a cal
   )
   expect(Object.keys(offered)).not.toContain("api call")
   expect(Object.keys(offered)).not.toContain("api calendar-calendars-clear")
-  expect(offered["api calendar-acl-insert"]).toBe(true)
+  expect(Object.keys(offered).filter((command) => command.includes("acl"))).toEqual([])
 })
 
 it("mcp serve refuses a --permission that names no command", async () => {

@@ -4,14 +4,10 @@ import { metadata } from "./generated/metadata.js"
 
 const SCOPE = "https://www.googleapis.com/auth/"
 /** Narrowest first: the scope `api list` names is the one gcal would ask Google for. */
-const READ_PREFERENCE = ["calendar.readonly", "calendar.acls.readonly", "calendar"].map((name) => SCOPE + name)
-const WRITE_PREFERENCE = [
-  "calendar.events",
-  "calendar.calendarlist",
-  "calendar.calendars",
-  "calendar.acls",
-  "calendar",
-].map((name) => SCOPE + name)
+const READ_PREFERENCE = ["calendar.readonly", "calendar"].map((name) => SCOPE + name)
+const WRITE_PREFERENCE = ["calendar.events", "calendar.calendarlist", "calendar.calendars", "calendar"].map(
+  (name) => SCOPE + name,
+)
 
 export interface ApiMethod {
   name: string
