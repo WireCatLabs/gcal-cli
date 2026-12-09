@@ -747,8 +747,8 @@ bare date are read in. Each calendar's own zone is in `calendars list` (`timezon
 leaves Hermes out. `gcal personal mcp serve` serves the profile's commands over MCP, on stdin and stdout:
 
 ```sh
-gcal personal mcp add claude-code --allow-writes    # or: claude mcp add gcal -- gcal personal mcp serve
-gcal personal mcp check                             # start it once, as the agent will
+gcal personal mcp add claude-code    # or: claude mcp add gcal -- gcal personal mcp serve
+gcal personal mcp check              # start it once, as the agent will
 ```
 
 `mcp serve` never picks a profile: name one, or several with `--profiles work,personal`, or every profile with

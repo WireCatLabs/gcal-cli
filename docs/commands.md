@@ -2293,7 +2293,7 @@ gcal mcp config [options]
 
 ### `gcal mcp add`
 
-add this profile's local MCP server to Codex, Claude Code or Hermes Agent
+add this profile's local MCP server to Codex, Claude Code or Hermes Agent, and say how many of its tools may write
 
 **Changes something on this computer only.**
 
@@ -2307,10 +2307,10 @@ gcal mcp add <client> [options]
 
 | Option | What it does |
 |---|---|
-| `--allow-writes` | acknowledge that this profile offers writing tools. |
+| `--allow-writes` | not needed any more: mcp add installs a profile that may write without it. |
 | `--permission <key=level>` | make a permission stricter for this server only, like api.calendar.events.insert=deny; it never loosens the profile; repeat for more keys. |
 
-**Example:** `gcal personal mcp add codex --allow-writes`
+**Example:** `gcal personal mcp add codex`
 
 ### `gcal mcp check`
 

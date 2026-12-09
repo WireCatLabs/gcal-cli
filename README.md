@@ -98,8 +98,8 @@ Ask in plain words. The agent picks the commands.
 - **ChatGPT or Claude in the browser or on your phone** reach it through your own HTTPS tunnel.
 
 ```sh
-gcal personal mcp add claude-code --allow-writes   # or: codex
-gcal personal mcp config                           # the entry for Claude Desktop, Cursor and others
+gcal personal mcp add claude-code   # or: codex
+gcal personal mcp config            # the entry for Claude Desktop, Cursor and others
 ```
 
 More: [agents](https://wirecat.dev/en/docs/gcal/usage) · [from the browser](https://wirecat.dev/en/docs/gcal/remote)
