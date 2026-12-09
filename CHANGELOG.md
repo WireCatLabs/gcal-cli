@@ -2,6 +2,34 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
+## 0.47.0 — 09.12.2026
+
+### Added
+
+- **Share a calendar's free/busy times.** `gcal personal calendars people add primary ana@example.com` lets a colleague
+  see when you are busy, never what your events are: gcal gives Google's `freeBusyReader` role and no other.
+  `calendars people remove` stops it, and `calendars people list` shows who can see a calendar and how much. A person
+  who already has another role, such as `reader`, is refused and keeps it. `add` and `remove` are denied until you
+  allow them, because another person sees the result: the refusal names the `config set` line to run. The default
+  sign-in asks Google for this (`calendar.acls`), and you may untick sharing on Google's page. See
+  [share free/busy times](docs/usage.md#share-freebusy-times).
+
+### Changed — may break callers
+
+- **The default sign-in also asks for Google Meet.** `session start` without `--access read` now asks Google to read
+  your Google Meet calls (`meetings.space.readonly`) and to make Meet rooms (`meetings.space.created`), so the consent
+  screen lists more. You may untick Google Meet there and still sign in. `--grant` now names grants the sign-in must
+  not go without. `--access read` asks for the same as before. A sign-in made earlier keeps working: a Meet command
+  answers `oauth.scope-missing` with `gcal <profile> session start`, the line to run once. See
+  [sign in to Google](docs/usage.md#sign-in-to-google).
+- **An agent over MCP can now read Meet transcripts after the default sign-in.** To keep Meet away from it, untick
+  Google Meet on Google's page at sign-in. See [security](docs/security.md).
+- **No raw sharing methods.** The `api calendar-acl-*` commands, `api call calendar.acl.*` and their MCP tools are
+  gone, since they could give anyone full access to a calendar. Use `calendars people` instead.
+- **Old sharing keys are ignored.** A saved `permissions.sharing.notify` or `permissions.api.calendar.acl` key no
+  longer does anything. gcal still runs, and prints one warning line per key with the line that removes it, for
+  example `gcal personal config unset permissions.sharing.notify`. See [security](docs/security.md).
+
 ## 0.46.0 — 09.12.2026
 
 ### Added
