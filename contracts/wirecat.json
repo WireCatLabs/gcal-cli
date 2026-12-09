@@ -1781,7 +1781,12 @@
             "start",
             "--json"
           ],
-          "clientFile": "--client-file"
+          "clientFile": "--client-file",
+          "readOnly": [
+            "--access",
+            "read"
+          ],
+          "readOnlyMinVersion": "0.42.0"
         }
       ]
     },
