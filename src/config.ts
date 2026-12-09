@@ -2,11 +2,11 @@ import {
   CALENDAR_WRITE_DEFAULTS,
   CALENDAR_WRITE_KEYS,
   type CalendarWrite,
+  type CommandPermissions,
   type Configuration,
   commandPathKey,
   commandPermissions,
   type Level,
-  type Settings,
   settingsFor,
 } from "@wirecat/cli-core"
 import * as v from "valibot"
@@ -65,7 +65,24 @@ export const SHARING_DEFAULTS: Readonly<Record<string, Level>> = {
   "calendars.people.remove": "deny",
 }
 
-export const permissions = commandPermissions({
+const SHARING_MOVED =
+  "gcal now shares free/busy times only, through calendars people add and remove, whose keys are " +
+  "permissions.calendars.people.add and .remove"
+
+/**
+ * The sharing keys of 0.46.0, whose docs told owners to save them: refusing every command over a key our own docs
+ * suggested broke those owners, so they only warn (WC-CMD-8 narrowed by the owner, 2026-12-09).
+ */
+export const RETIRED_PERMISSION_KEYS: Readonly<Record<string, string>> = Object.fromEntries(
+  [
+    "sharing",
+    "sharing.notify",
+    "api.calendar.acl",
+    ...["insert", "patch", "update", "delete", "get", "list"].map((method) => `api.calendar.acl.${method}`),
+  ].map((key) => [key, SHARING_MOVED]),
+)
+
+const declared = commandPermissions({
   keyOf,
   // A preview shows the api.* keys the write checks too; `create --text` checks quickAdd's, which a path cannot tell.
   alsoChecks: (path) => {
@@ -87,47 +104,13 @@ export const permissions = commandPermissions({
   },
 })
 
-/**
- * The sharing keys of 0.46.0, whose docs told owners to save them. Sharing is now `calendars people add` and
- * `remove`, with keys of their own, and refusing every command over a key our own docs suggested broke those owners,
- * so gcal leaves these out and warns instead of refusing them as unknown (WC-CMD-8 narrowed by the owner,
- * 2026-12-09). `config set` still refuses them.
- */
-export const RETIRED_PERMISSION_KEYS: ReadonlySet<string> = new Set([
-  "sharing",
-  "sharing.notify",
-  "api.calendar.acl",
-  ...["insert", "patch", "update", "delete", "get", "list"].map((method) => `api.calendar.acl.${method}`),
-])
+export const permissions: CommandPermissions = { ...declared, retired: RETIRED_PERMISSION_KEYS }
 
-const shared = settingsFor(IDENTITY, {
+export const configuration: Configuration = settingsFor(IDENTITY, {
   permissions,
   // Only the id: the secret comes from WCGCAL_GOOGLE_CLIENT_SECRET, as cli-core's oauthApp reads it.
   profile: { google_client_id: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))) },
 })
-
-const current = (keys: Readonly<Record<string, unknown>>) =>
-  Object.fromEntries(Object.entries(keys).filter(([key]) => !RETIRED_PERMISSION_KEYS.has(key)))
-
-const withoutRetiredKeys = <S extends Pick<Settings, "permissions" | "permissionSources" | "savedPermissions">>(
-  settings: S,
-): S => ({
-  ...settings,
-  permissions: current(settings.permissions),
-  permissionSources: current(settings.permissionSources),
-  ...(settings.savedPermissions
-    ? { savedPermissions: settings.savedPermissions.filter(({ key }) => !RETIRED_PERMISSION_KEYS.has(key)) }
-    : {}),
-})
-
-/** cli-core's settings as written, retired keys included, for the warning that names them. */
-export const savedSettings = shared.resolveSettings
-
-export const configuration: Configuration = {
-  ...shared,
-  resolveSettings: ((flags, options) =>
-    withoutRetiredKeys(shared.resolveSettings(flags, options))) as Configuration["resolveSettings"],
-}
 
 /** Settings only the owner changes, at a terminal: which Google app a sign-in trusts. */
 export const OWNER_ONLY_SETTINGS = { settings: ["google_client_id"] }

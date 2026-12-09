@@ -1,9 +1,12 @@
+import { isCliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import {
   answerEntity,
   askBeforeWrite,
   baseContext,
+  type CalendarRun,
+  calendarIn,
   environmentOf,
   inCommandRun,
   itemOf,
@@ -20,11 +23,28 @@ import { Command } from "commander"
 import * as v from "valibot"
 import { configuration } from "../config.js"
 import { IDENTITY } from "../identity.js"
-import { type Access, calendarIdOf, emailOf } from "../sharing.js"
+import { type Access, emailOf } from "../sharing.js"
 import type { GcalEnvironment } from "./session.js"
 import { inWords, signInWords, wordedApi } from "./words.js"
 
-const CALENDAR = "Google's id of the calendar: primary for your own, or the external_id calendars list prints"
+type Open = (command: Command, options: { readOnly: boolean }) => Promise<CalendarRun>
+
+const CALENDAR = "primary for your own, or the calendar's id, Google's id or its title, as calendars list prints them"
+
+/** `primary` as typed; a calendar in the store by `calendarIn`; another Google id as typed, for one not stored yet. */
+const googleIdOf = async (command: Command, open: Open, reference: string): Promise<string> => {
+  const text = reference.trim()
+  if (text === "primary") return text
+  const run = await open(command, { readOnly: true })
+  try {
+    return (await calendarIn(run.store, run.accountId, text)).externalId
+  } catch (error) {
+    if (isCliError(error) && error.code === "not_found" && !/^\d+$/u.test(text)) return text
+    throw error
+  } finally {
+    await run.close?.()
+  }
+}
 const EMAIL = "the person's email address"
 
 const ACCESS = v.strictObject({ type: v.string(), who: v.nullable(v.string()), role: v.string() })
@@ -62,7 +82,7 @@ const openSharing = async (command: Command, method: string) => {
 const example = (command: Command, line: string) =>
   annotate(command, { examples: [`${IDENTITY.command} personal calendars people ${line}`] })
 
-const listCommand = () =>
+const listCommand = (open: Open) =>
   withQuery(
     answerEntity(
       example(
@@ -76,7 +96,7 @@ const listCommand = () =>
     ),
     ACCESS_QUERY,
   ).action(async (ref: string, words: string[], _opts, command: Command) => {
-    const calendar = calendarIdOf(ref)
+    const calendar = await googleIdOf(command, open, ref)
     const terms = [...queryTerms(words, ACCESS_QUERY, "calendars people list")]
     const found = await inCommandRun(command, async () =>
       (await openSharing(command, "calendar.acl.list")).list(calendar),
@@ -90,7 +110,7 @@ const WRITES = [
   ["remove", "calendar.acl.delete", "stop sharing this calendar's free/busy times with a person"],
 ] as const
 
-const writeCommand = ([verb, method, description]: (typeof WRITES)[number]) =>
+const writeCommand = (open: Open, [verb, method, description]: (typeof WRITES)[number]) =>
   answerEntity(
     example(
       annotate(new Command(verb), { effects: REMOTE_WRITE, offline: false })
@@ -102,8 +122,8 @@ const writeCommand = ([verb, method, description]: (typeof WRITES)[number]) =>
     "calendar_access",
     CHANGE,
   ).action(async (ref: string, address: string, _opts, command: Command) => {
-    const calendar = calendarIdOf(ref)
     const email = emailOf(address)
+    const calendar = await googleIdOf(command, open, ref)
     const sharing = await openSharing(command, method)
     await askBeforeWrite(command)
     const done = await inCommandRun(command, () =>
@@ -116,9 +136,9 @@ const writeCommand = ([verb, method, description]: (typeof WRITES)[number]) =>
  * `calendars people`: who can see a calendar, and the free/busy sharing gcal adds and removes. Another person sees
  * when the owner is busy, never what the events are, and the writes are denied until the owner allows them.
  */
-export const calendarPeopleCommand = (): Command => {
+export const calendarPeopleCommand = (open: Open): Command => {
   const people = annotate(new Command("people").description("who can see a calendar"), { effects: REMOTE_READ })
-  people.addCommand(listCommand())
-  for (const write of WRITES) people.addCommand(writeCommand(write))
+  people.addCommand(listCommand(open))
+  for (const write of WRITES) people.addCommand(writeCommand(open, write))
   return people
 }

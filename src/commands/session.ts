@@ -1,21 +1,17 @@
 import { CliError } from "@wirecat/cli-base"
 import {
   type BaseEnvironment,
-  baseContext,
   type EventSink,
   environmentOf,
   fromFile,
   type GlobalFlags,
   googleProvider,
   googleTokenCodec,
-  itemOf,
   type OAuthClient,
   oauthSessionCommand,
   outputFor,
   profilesHere,
-  refuseOffline,
   rememberAccount,
-  renderAnswer,
   writesState,
 } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
@@ -26,7 +22,6 @@ import {
   googleClient,
   googleFetch,
   SIGN_IN_SCOPES,
-  sessionKeeper,
   sessionStorage,
 } from "../google.js"
 import {
@@ -212,39 +207,9 @@ const verifyAccount = (command: Command, accessToken: string, events: EventSink,
   })
 }
 
-/** cli-core's status has no place for what the scopes allow; this is its action with `access` added, as drive's. */
-async function statusWithAccess(this: Command, args: { check?: boolean }) {
-  const { common } = contextOf(this)
-  const { profile } = common
-  const answer = (item: Record<string, unknown>) => renderAnswer(this, outputFor(this), itemOf(item))
-  const saved = sessionStorage(common.env, profile, common.keyring).read()
-  if (!saved) return answer({ profile, state: "missing", verified: false })
-  const { scopes, expiresAt, refreshExpiresAt } = saved.tokens
-  const state = {
-    profile,
-    state: "saved",
-    scopes,
-    access: accessOf(scopes, common.env),
-    expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
-    ...(refreshExpiresAt ? { refresh_expires_at: new Date(refreshExpiresAt).toISOString() } : {}),
-  }
-  if (!args.check) return answer({ ...state, verified: false })
-  refuseOffline(this, "Google")
-  const keeper = sessionKeeper({ ...common, client: clientOf(this, saved) })
-  const { account } = await baseContext(this, configuration.resolveSettings).run(async (events) => {
-    const tokens = await keeper.tokens()
-    if (!tokens.accessToken) throw new CliError("authentication_error", "Google returned no access token")
-    return verifyAccount(this, tokens.accessToken, events, tokens.scopes)
-  })
-  answer({ ...account, ...state, verified: true })
-}
-
 export const sessionCommand = (): Command => {
   const session = gcalSession()
-  session.commands
-    .find((command) => command.name() === "status")
-    ?.action(statusWithAccess)
-    .hook("postAction", sayIfReadOnly)
+  session.commands.find((command) => command.name() === "status")?.hook("postAction", sayIfReadOnly)
   return session
 }
 
@@ -273,6 +238,7 @@ const gcalSession = (): Command =>
       return { provider: googleProvider(client), scopes: [...SIGN_IN_SCOPES, ...scopesFor(grants)], rotating: false }
     },
     verify: verifyAccount,
+    statusFields: (command, scopes) => ({ access: accessOf(scopes, contextOf(command).common.env) }),
     claim: (env, profile, account) => {
       const previous = savedAccount(env, profile)
       if (previous && previous !== account)

@@ -14,7 +14,6 @@ const ENTRIES: [reason: string, code: string, message: string][] = [
   ],
   ["event.organizer-only", "permission_error", "only the event's organizer can change these fields"],
   ["sharing.bad-email", "validation_error", "the person is not named by an email address"],
-  ["sharing.store-calendar", "validation_error", "the calendar is named by gcal's own number, not Google's id"],
   [
     "sharing.other-role",
     "validation_error",
