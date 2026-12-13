@@ -666,14 +666,14 @@ describe("session status and end", () => {
     for (const check of [[], ["--check"]]) {
       const status = await gcal(["personal", "session", "status", ...check, "--json"])
       expect(status.code).not.toBe(0)
-      expect(failure(status.err)).toMatchObject({ reason: "keyring.unreachable" })
+      expect(failure(status.err)).toMatchObject({ code: "provider_unavailable", reason: "credentials.unreachable" })
       expect(failure(status.err).message).toContain("log out and back in")
     }
     // Saying "nothing to end" here would leave a keyring sign-in the owner believes is gone.
     const ended = await gcal(["personal", "session", "end", "--json"])
     stderr.mockRestore()
     expect(ended.code).not.toBe(0)
-    expect(failure(ended.err)).toMatchObject({ reason: "keyring.unreachable" })
+    expect(failure(ended.err)).toMatchObject({ code: "provider_unavailable", reason: "credentials.unreachable" })
   })
 
   it("refuses --check offline", async () => {
