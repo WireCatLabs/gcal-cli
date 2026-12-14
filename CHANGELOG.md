@@ -2,6 +2,30 @@
 
 Notable changes to `@wirecat/gcal-cli`. One section per version, newest first.
 
+## 0.49.0 — 14.12.2026
+
+### Added
+
+- **`store compact` gives the shared store's free pages back to the disk** (cli-core 3.22.2). `--dry-run` says what
+  it would free and the disk it needs; `--keep-copy` keeps the old file. It refuses while another process has the
+  store open or when the copy would not fit. No store migration.
+
+### Changed — may break callers
+
+- **A locked or unreachable keyring is its own error, never "not signed in"** (cli-core 3.22.0, cli-base 3.8.0). The
+  command fails with `provider_unavailable` and reason `credentials.unreachable` (exit 12) and asks to unlock the
+  keyring. It was `configuration_error` with `keyring.unreachable` (exit 3). Watch for: a script that matched the old
+  reason or exit 3 must match the new ones.
+
+### Fixed
+
+- **A schedule keeps the credential storage it was made with.** `schedule command` saves
+  `WIRECAT_CREDENTIAL_STORAGE` (from the variable or `--credential-storage`), so the timer's run uses the same store
+  as the command that made it.
+- **A schedule under systemd survives a Node or package-manager upgrade** (cli-core 3.22.2). The unit named the
+  versioned Node and package folders, which the next upgrade removes, and then failed before `gcal` ran. It now starts
+  the installer's program link on `PATH`, which an upgrade rewrites.
+
 ## 0.48.0 — 13.12.2026
 
 ### Added
