@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**257 ✅ · 344 ⛔ · 0 ❌** — 125 commands, 476 options.
+**257 ✅ · 347 ⛔ · 0 ❌** — 126 commands, 478 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -54,6 +54,9 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `store rebuild` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
 | `store backup` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
 | `store backup` | `--encrypt` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store compact` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store compact` | `--dry-run` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
+| `store compact` | `--keep-copy` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
 | `store restore` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
 | `store decrypt` |  | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
 | `store decrypt` | `--output` | ⛔ | cli-core's addStoreMaintenanceCommands, which every messenger and CRM mounts; its store tests drive them |
