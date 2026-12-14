@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@wirecat/previous-cli':
-        specifier: npm:@wirecat/gcal-cli@0.43.0
-        version: '@wirecat/gcal-cli@0.43.0(@modelcontextprotocol/server@2.4.0)(liquidjs@10.30.0)'
+        specifier: npm:@wirecat/gcal-cli@0.49.0
+        version: '@wirecat/gcal-cli@0.49.0(@modelcontextprotocol/server@2.4.0)(liquidjs@10.30.0)'
 
 packages:
 
@@ -157,8 +157,8 @@ packages:
   '@wasm-audio-decoders/ogg-vorbis@0.1.20':
     resolution: {integrity: sha512-zaQPasU5usRjUDXtXOHYED5tfkR4QMXd+EH3Nrz1+4+M5pCsdD+s9YxJqb0oqnTyRu/KUujOmu5Z/m/NT47vwg==}
 
-  '@wirecat/cli-base@3.3.0':
-    resolution: {integrity: sha512-VQx4p9IbBYDdO4xwdgIsueGyQLb0NhGrkzYrhYHlImD5FzRvMnRx858Cn5b8YZ01sQB5Y9V1uP7ctxMfdiwvCQ==}
+  '@wirecat/cli-base@3.8.2':
+    resolution: {integrity: sha512-osoCNpZVnXLm06NrKmyWBD66yswyyfquKw9LXovvD3mOFnJzx8d6NRQGa02f0Uu1ZADeHTZzj8UujO4BAkNAqA==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -217,14 +217,14 @@ packages:
   '@wirecat/cli-core-sqlite@1.2.0':
     resolution: {integrity: sha512-Xu8eeuvgjNMsGiJz5V29jmuMkxrEYZQ5gQnf8lHSnqrf/wHSGEhskPSrvT9J293orUM1YSqMsDo56CwYLN0xJg==}
 
-  '@wirecat/cli-core@3.18.0':
-    resolution: {integrity: sha512-AFooP8meVp7frcRwocK4csglmjzd+ni+eyYGpgx7MJW47kwcMxv5beY/YneUVz4Kr7P3j8cBS5uk+Mr+9HAhOQ==}
+  '@wirecat/cli-core@3.22.2':
+    resolution: {integrity: sha512-BaeuKS/yDAIpXGxLFwB53bzSBgcdCYowBX1mXnAQ0jUQklOcmR5YMb35VsSZsmAxZBWj0bwmY98cRAlkyHvwSQ==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
       '@modelcontextprotocol/server': ^2.4.0
       '@napi-rs/canvas': '>=0.1.69 <2'
-      '@wirecat/cli-base': ^3.3.0
+      '@wirecat/cli-base': ^3.8.0
       commander: ^15.0.0
       liquidjs: ^10.30.0
       mysql2: ^3.24.6
@@ -244,8 +244,8 @@ packages:
       ssh2:
         optional: true
 
-  '@wirecat/gcal-cli@0.43.0':
-    resolution: {integrity: sha512-JNIKpO4XNSGAwg23W8xx/WPZy5TyiGb59bD6W4hwht5AK7uPCwMzKOSW0jsF/oiQ0Ya/USlsqHPRk5R5VDOnSA==}
+  '@wirecat/gcal-cli@0.49.0':
+    resolution: {integrity: sha512-eu/eJZ00K/4FlXeOgp2uuv8INpMgQb3SGvE8gqTh3SgCqt9xrQ5VYZbMhG3pn6zX3STZtWbzVMv+Nc3WnV8Ypw==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
 
@@ -808,7 +808,7 @@ snapshots:
       '@wasm-audio-decoders/common': 9.0.7
       codec-parser: 2.5.0
 
-  '@wirecat/cli-base@3.3.0(commander@15.0.0)':
+  '@wirecat/cli-base@3.8.2(commander@15.0.0)':
     dependencies:
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0)
       cli-table3: 0.6.5
@@ -848,13 +848,13 @@ snapshots:
       '@wirecat/cli-core-sqlite-linux-x64-musl': 1.2.0
       '@wirecat/cli-core-sqlite-win32-x64': 1.2.0
 
-  '@wirecat/cli-core@3.18.0(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.3.0(commander@15.0.0))(commander@15.0.0)(liquidjs@10.30.0)':
+  '@wirecat/cli-core@3.22.2(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.8.2(commander@15.0.0))(commander@15.0.0)(liquidjs@10.30.0)':
     dependencies:
       '@bomb.sh/tab': 0.0.22(commander@15.0.0)
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0)
       '@wasm-audio-decoders/flac': 0.2.11
       '@wasm-audio-decoders/ogg-vorbis': 0.1.20
-      '@wirecat/cli-base': 3.3.0(commander@15.0.0)
+      '@wirecat/cli-base': 3.8.2(commander@15.0.0)
       '@wirecat/cli-core-sqlite': 1.2.0
       '@xmldom/xmldom': 0.9.12
       chardet: 2.2.0
@@ -891,10 +891,10 @@ snapshots:
       - supports-color
       - typescript
 
-  '@wirecat/gcal-cli@0.43.0(@modelcontextprotocol/server@2.4.0)(liquidjs@10.30.0)':
+  '@wirecat/gcal-cli@0.49.0(@modelcontextprotocol/server@2.4.0)(liquidjs@10.30.0)':
     dependencies:
-      '@wirecat/cli-base': 3.3.0(commander@15.0.0)
-      '@wirecat/cli-core': 3.18.0(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.3.0(commander@15.0.0))(commander@15.0.0)(liquidjs@10.30.0)
+      '@wirecat/cli-base': 3.8.2(commander@15.0.0)
+      '@wirecat/cli-core': 3.22.2(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.8.2(commander@15.0.0))(commander@15.0.0)(liquidjs@10.30.0)
       commander: 15.0.0
       valibot: 1.5.0
     transitivePeerDependencies:
