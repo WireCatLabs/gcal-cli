@@ -55,6 +55,7 @@ export const checkSandbox = (script: string) => {
     run: (...args: string[]) =>
       spawnSync(join(repo, "bin", script), args, {
         encoding: "utf8",
+        windowsHide: true,
         env: {
           PATH: `${tools}:${process.env.PATH}`,
           HOME: home,
