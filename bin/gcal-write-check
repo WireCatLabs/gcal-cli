@@ -31,8 +31,45 @@ if $dry_run; then
 fi
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-(cd "$root" && pnpm --silent build)
 gcal() { node "$root/dist/bin/gcal.js" "$@"; }
+
+# A run that stops after the create deletes that one event by its id, so a failed check leaves nothing behind. The
+# event is deleted before the state folder goes, since the delete needs the profile file in it.
+event=""
+deleted=false
+state=""
+clean_up() {
+  if [[ -n $event && $deleted == false ]]; then
+    if gcal "$profile" events delete "$event" --calendar "$calendar" --no-notify --yes --json >/dev/null 2>&1; then
+      echo "clean-up: $event deleted" >&2
+    else
+      echo "clean-up FAILED: delete $event by hand:" \
+        "gcal $profile events delete $event --calendar $calendar --no-notify" >&2
+    fi
+  fi
+  [[ -z $state ]] || rm -rf "$state"
+}
+trap clean_up EXIT
+
+# Since cli-core 3.21.7 a store in a temp folder moves gcal's state to <store folder>/gcal-state, which has no
+# profiles. The real state folder would get this run's records and locks, so the check makes its own with only
+# this profile's file.
+real_state=${WCGCAL_STATE_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/gcal-cli}
+if [[ -z ${WCGCAL_STATE_DIR+set} && -n ${MESSAGING_STORE+set}${WIRECAT_STATE_DIR+set} ]]; then
+  [[ $profile =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "not a profile name: $profile" >&2; exit 2; }
+  account=$real_state/accounts/$profile.json
+  if [[ ! -f $account ]]; then
+    echo "no profile named $profile in $real_state/accounts: sign in with gcal $profile session start" >&2
+    exit 1
+  fi
+  state=$(mktemp -d)
+  chmod 700 "$state"
+  install -d -m 700 "$state/accounts"
+  install -m 600 "$account" "$state/accounts/$profile.json"
+  export WCGCAL_STATE_DIR=$state
+fi
+
+(cd "$root" && pnpm --silent build)
 
 # Reads a gcal JSON answer on stdin and prints what the expression makes of it; `a` is the answer.
 summary() {
@@ -48,14 +85,18 @@ summary() {
 
 answer=""
 failed=""
+# cli-core's own notes on where the run keeps its folders start with "gcal: "; the rest of stderr may hold event text.
+hints() { grep '^gcal: ' "$1" >&2 || true; }
 # Runs one step; the error's code and gcal's own message are safe to show (gcal never repeats Google's text).
 run() {
   local err
   err=$(mktemp)
   if answer=$("$@" 2>"$err"); then
+    hints "$err"
     rm -f "$err"
     return 0
   fi
+  hints "$err"
   failed=$(node -e '
     const fs = require("node:fs")
     const lines = fs.readFileSync(process.argv[1], "utf8").trim().split("\n")
@@ -68,20 +109,6 @@ stop() {
   echo "FAILED at step $1: $2" >&2
   exit 1
 }
-
-# A run that stops after the create deletes that one event by its id, so a failed check leaves nothing behind.
-event=""
-deleted=false
-clean_up() {
-  [[ -n $event && $deleted == false ]] || return 0
-  if gcal "$profile" events delete "$event" --calendar "$calendar" --no-notify --yes --json >/dev/null 2>&1; then
-    echo "clean-up: $event deleted" >&2
-  else
-    echo "clean-up FAILED: delete $event by hand:" \
-      "gcal $profile events delete $event --calendar $calendar --no-notify" >&2
-  fi
-}
-trap clean_up EXIT
 
 run gcal "$profile" session status --check --json || stop session "$failed"
 summary 'a.item.grants.includes("write")' <<<"$answer" ||
