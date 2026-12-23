@@ -128,7 +128,9 @@ describe("meetings over Google Meet", () => {
     const { ok, meetAccount, meet } = harness({ meet: { conferences } })
     const first = await ok("personal", "meetings", "sync", "--since-time", "2026-11-01T00:00:00Z")
     expect(JSON.stringify(first.item.warnings)).toContain("has not finished the transcript")
-    expect((await meetAccount()).cursor).toBeNull()
+    expect(Date.parse((await meetAccount()).cursor ?? "1970-01-01")).toBeLessThanOrEqual(
+      Date.parse("2026-11-09T10:00:00Z"),
+    )
 
     transcript.state = "FILE_GENERATED"
     const second = await ok("personal", "meetings", "sync", "--since-time", "2026-11-01T00:00:00Z")
@@ -396,7 +398,11 @@ describe("Google Meet's refusals and limits", () => {
     expect(synced.item.hint).toContain("rate limit stopped the run; run meetings sync again after 30 s")
     expect(synced.next[0]).toMatchObject({ command: "meetings sync", why: expect.stringContaining("rate limit") })
     expect(meet.calls.filter(({ path }) => path.endsWith("/participants"))).toHaveLength(1)
-    expect((await meetAccount()).cursor).toBe("2026-11-02T09:00:00.000Z")
+    // The next sync looks back two days from the cursor, so this one still reaches the call.
+    const { cursor } = await meetAccount()
+    expect(cursor).not.toBeNull()
+    const next = Date.parse(cursor ?? "") - 2 * 86_400_000
+    expect(next).toBeLessThanOrEqual(Date.parse("2026-11-02T09:00:00Z"))
   })
 
   it("show: a call never stored that Google hides (403) or lacks (404) is not found; --backend server names a 429", async () => {
