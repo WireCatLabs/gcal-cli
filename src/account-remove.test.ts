@@ -9,6 +9,7 @@ import { CALENDAR_READ_SCOPE, holdsSignIn } from "./google.js"
 import { EVENTS_SCOPE } from "./grants.js"
 import { IDENTITY } from "./identity.js"
 import { run } from "./program.js"
+import { MEET_PROVIDER, openGcalStore } from "./store.js"
 
 const realFetch = globalThis.fetch
 const paths = (env: NodeJS.ProcessEnv) => resolvePaths({ appName: IDENTITY.appName, prefix: IDENTITY.envPrefix, env })
@@ -21,6 +22,7 @@ const setup = async () => {
     ...process.env,
     WCGCAL_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")),
     WCGCAL_STATE_DIR: mkdtempSync(join(tmpdir(), "state-")),
+    MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "store-")), "m.db"),
   }
   const keyring = memoryKeyring()
   const requests: string[] = []
@@ -105,6 +107,21 @@ describe("gcal account remove", () => {
     const t = await setup()
     expect((await t.remove()).error).toMatchObject({ reason: "account-remove.no-choice" })
     expect(holdsSignIn(t.env, "personal", t.keyring)).toBe(true)
+  })
+
+  it("deletes the profile's Google Meet calls with its calendar data", async () => {
+    const t = await setup()
+    const store = await openGcalStore(t.env)
+    for (const account of ["owner@example.com", "work@example.com"])
+      await store.accounts.saveAccount({ provider: MEET_PROVIDER.name, account }, { name: account })
+    await store.close()
+    const { code, item } = await t.remove("--delete-data")
+    expect(code).toBe(0)
+    expect(item.removed).toContainEqual({ kind: "store", target: "google-meet:owner@example.com" })
+    const left = await openGcalStore(t.env)
+    const meet = (await left.accounts.accounts()).filter(({ provider }) => provider === MEET_PROVIDER.name)
+    await left.close()
+    expect(meet.map(({ account }) => account)).toEqual(["work@example.com"])
   })
 
   it("revokes the sign-in, forgets the feeds and the profile, and leaves the other profile alone", async () => {

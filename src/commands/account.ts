@@ -13,7 +13,7 @@ import { configuration } from "../config.js"
 import { credentialsOptions } from "../google.js"
 import { IDENTITY } from "../identity.js"
 import { savedAccount, savedSession } from "../session.js"
-import { PROVIDER } from "../store.js"
+import { MEET_PROVIDER, PROVIDER } from "../store.js"
 import { signInWords } from "./words.js"
 
 const removal: AccountRemoval = {
@@ -27,6 +27,7 @@ const removal: AccountRemoval = {
     const email = savedAccount(env, profile)
     return email ? { provider: PROVIDER.name, account: email } : undefined
   },
+  otherAccounts: ({ account }) => [{ provider: MEET_PROVIDER.name, account }],
   secrets: (profile, { env, keyring }) => [
     { credentials: credentialsOptions(env, "auto", keyring), accounts: [`feeds:${profile}`] },
   ],
