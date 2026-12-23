@@ -108,13 +108,21 @@ const syncAnswer = (command: Command, value: Record<string, unknown>, state: Mee
     report.hint =
       `the sync is held at ${state.cursor} by a call it could not finish, such as a transcript still pending; ` +
       "Google deletes a call's record and transcript 30 days after it ends"
-  if (!value.stopped && !limited) return itemOf(report, { ...(missing ? { missing } : {}), ...(meta ? { meta } : {}) })
+  // A call that was not saved whole is named in `warnings` and asked for again by the next sync.
+  const failed = value.failed
+    ? { complete: false, issues: [{ code: "provider_error" as const, source: MEET_PROVIDER.name }] }
+    : {}
+  if (!value.stopped && !limited)
+    return itemOf(report, {
+      ...(missing ? { missing } : {}),
+      ...(meta || value.failed ? { meta: { ...meta, ...failed } } : {}),
+    })
   if (limited)
     report.hint = `Google Meet's rate limit stopped the run; run meetings sync again${typeof wait === "number" ? ` after ${Math.ceil(wait / 1000)} s` : " later"}`
   else if (!moved) report.hint = "this run saved no call: raise --timeout, then run meetings sync again"
   return itemOf(report, {
     ...(missing ? { missing } : {}),
-    meta: { ...meta, complete: false, ...(typeof wait === "number" ? { retry_after_ms: wait } : {}) },
+    meta: { ...meta, ...failed, complete: false, ...(typeof wait === "number" ? { retry_after_ms: wait } : {}) },
     ...(moved || limited
       ? {
           next: [

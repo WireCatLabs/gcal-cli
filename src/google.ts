@@ -176,7 +176,13 @@ export const accountEmail = async (
         reason: "sign-in.lookup-refused",
         status: response.status,
       })
-    const info = v.safeParse(UserInfo, await response.json().catch(() => undefined))
+    const info = v.safeParse(
+      UserInfo,
+      await response.json().catch(() => {
+        // An unreadable answer fails the check below, which reports it.
+        return undefined
+      }),
+    )
     const email = info.success ? info.output.email : undefined
     if (!email || (info.success && info.output.email_verified === false))
       throw new CliError(

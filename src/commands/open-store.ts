@@ -62,7 +62,10 @@ export const storeFor = async (
       return undefined
     })
     if (store) {
-      const accountId = await rows.stored(store, locked).catch(() => undefined)
+      const accountId = await rows.stored(store, locked).catch(() => {
+        // The writable open below asks again and reports what is wrong.
+        return undefined
+      })
       if (accountId !== undefined) return { store, accountId }
       await store.close()
     }

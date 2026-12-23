@@ -36,7 +36,11 @@ const storedId = async (store: MessageStore, rows: [ProfileRow, ...ProfileRow[]]
 /** The account and profile rows, the own profile's first. */
 const profileRows = (rows: [ProfileRow, ...ProfileRow[]]): StoreRows => ({
   stored: async (store, locked) => {
-    const saved = (some: [ProfileRow, ...ProfileRow[]]) => storedId(store, some).catch(() => undefined)
+    const saved = (some: [ProfileRow, ...ProfileRow[]]) =>
+      storedId(store, some).catch(() => {
+        // An account without an id has no rows to open; opening for a write is what reports a store that fails.
+        return undefined
+      })
     // The lock writes no rows, so a profile never opened stays out of `--source` rather than hiding the own events.
     return (await saved(rows)) ?? (locked ? await saved([rows[0]]) : undefined)
   },

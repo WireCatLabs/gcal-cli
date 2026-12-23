@@ -128,6 +128,7 @@ describe("meetings over Google Meet", () => {
     const { ok, meetAccount, meet } = harness({ meet: { conferences } })
     const first = await ok("personal", "meetings", "sync", "--since-time", "2026-11-01T00:00:00Z")
     expect(JSON.stringify(first.item.warnings)).toContain("has not finished the transcript")
+    expect(first.meta).toMatchObject({ complete: false, issues: [{ code: "provider_error" }] })
     expect(Date.parse((await meetAccount()).cursor ?? "1970-01-01")).toBeLessThanOrEqual(
       Date.parse("2026-11-09T10:00:00Z"),
     )

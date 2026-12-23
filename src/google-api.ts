@@ -198,7 +198,10 @@ export const googleApi = (options: GoogleApiOptions, contract: ApiContract = CAL
       }
       if (!response.ok) {
         answered({ status: response.status, errorCode: "provider_error" })
-        const failure = await readJsonResponse(response, { maxBytes: 64 * 1024, signal }).catch(() => undefined)
+        const failure = await readJsonResponse(response, { maxBytes: 64 * 1024, signal }).catch(() => {
+          // The status alone still names the refusal.
+          return undefined
+        })
         throw refusal(contract, {
           status: response.status,
           body: failure,
