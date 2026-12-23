@@ -90,6 +90,18 @@ describe("the Google calls behind each write", () => {
     ])
   })
 
+  it("quickAdded reads every page of the changed events, so a busy calendar does not hide the lost one", async () => {
+    const since = Date.parse("2026-11-02T09:00:00Z")
+    const pages: Record<string, unknown> = {
+      first: { items: [], nextPageToken: "second" },
+      second: { items: [{ id: "mine", creator: { self: true }, created: "2026-11-02T09:00:05Z" }] },
+    }
+    const writer = googleCalendarWriter({
+      call: async (_method, params) => pages[String(params?.pageToken ?? "first")],
+    })
+    expect((await writer.quickAdded(CALENDAR, since)).map(({ externalId }) => externalId)).toEqual(["mine"])
+  })
+
   it("create inserts with the client's id and sendUpdates, and reads Google's answer", async () => {
     const { google, writer } = adapter()
     const made = await writer.create(

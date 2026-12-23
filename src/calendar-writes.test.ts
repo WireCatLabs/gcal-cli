@@ -115,6 +115,40 @@ describe("event writes over Google", () => {
     })
   })
 
+  const UNREADABLE = [
+    ["cut off", () => new Response('{"id": "cut')],
+    ["a web page", () => new Response("<html></html>", { headers: { "content-type": "text/html" } })],
+    ["another shape", () => new Response(JSON.stringify({ id: 5 }))],
+    ["empty", () => new Response(null, { status: 204 })],
+  ] as const
+
+  it.each(UNREADABLE)(
+    "a create whose answer is %s is an unknown outcome, and its id finds the event",
+    async (_, answer) => {
+      const { gcal, google, env } = harness()
+      await gcal("personal", "sync")
+      google.garbleNextAnswer(answer)
+      const lost = await gcal(...create, ...at)
+      expect(lost.code).toBe(14)
+      expect(lost.error).toMatchObject({ code: "outcome_unknown" })
+      const id = String(lost.error.details.operation_id)
+      expect(google.event(id)).toBeDefined()
+      const journal = readFileSync(join(String(env.WCGCAL_STATE_DIR), "sends", "personal.jsonl"), "utf8")
+      expect(journal).toMatch(/outcome":\s*"outcome_unknown"/u)
+      const again = await gcal(...create, ...at, "--operation-id", id)
+      expect(again.item.entry.external_id).toBe(id)
+    },
+  )
+
+  it.each(UNREADABLE)("an update whose answer is %s is an unknown outcome", async (_, answer) => {
+    const { gcal, google } = harness()
+    const ref = await eventRef(gcal)
+    google.garbleNextAnswer(answer)
+    const lost = await gcal("personal", "events", "update", ref, "--title", "Example retitled", "--no-notify")
+    expect(lost.error).toMatchObject({ code: "outcome_unknown" })
+    expect(google.event("review1")?.summary).toBe("Example retitled")
+  })
+
   it("create --conference google-meet asks Calendar for a Meet link with a fresh request id each write", async () => {
     const { gcal, google } = harness()
     await gcal("personal", "sync")

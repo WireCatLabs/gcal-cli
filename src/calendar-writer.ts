@@ -5,6 +5,7 @@ import {
   type EventDraft,
   type EventPatch,
   type EventResponse,
+  googlePages,
   type IcsEvent,
   type StoredCalendar,
 } from "@wirecat/cli-core"
@@ -177,21 +178,21 @@ export const googleCalendarWriter = (api: GoogleApi): GoogleCalendarWriter => {
       return entryOf(answerOf(schema.CalendarEvent, made), calendar)
     },
 
-    /**
-     * What a lost quickAdd may have made: one page of the events changed since, kept to those this account created
-     * since. A quick add is minutes old, so one page of the newest changes holds it.
-     */
+    /** What a lost quickAdd may have made: the events changed since, kept to those this account created since. */
     async quickAdded(calendar, since) {
-      const changed = answerOf(
-        schema.CalendarEvents,
-        await api.call("calendar.events.list", {
-          calendarId: calendar.externalId,
-          updatedMin: new Date(since).toISOString(),
-          singleEvents: false,
-          maxResults: 250,
-        }),
+      const changed = await googlePages<CalendarEvent>("the changed events", async (pageToken) =>
+        answerOf(
+          schema.CalendarEvents,
+          await api.call("calendar.events.list", {
+            calendarId: calendar.externalId,
+            updatedMin: new Date(since).toISOString(),
+            singleEvents: false,
+            maxResults: 250,
+            ...(pageToken ? { pageToken } : {}),
+          }),
+        ),
       )
-      return (changed.items ?? [])
+      return changed
         .filter((event) => event.id && event.creator?.self === true && Date.parse(event.created ?? "") >= since)
         .map((event) => entryOf(event, calendar))
     },

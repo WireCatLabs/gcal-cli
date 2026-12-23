@@ -207,18 +207,23 @@ export const googleApi = (options: GoogleApiOptions, contract: ApiContract = CAL
         })
       }
       answered({ status: response.status })
-      if (response.status === 204 || response.headers.get("content-length") === "0") return null
+      const schema = request.response ? contract.schemas[request.response] : undefined
+      if (response.status === 204 || response.headers.get("content-length") === "0") {
+        if (mutates && schema) throw unknownOutcome()
+        return null
+      }
       let data: unknown
       try {
         data = await readJsonResponse(response, { maxBytes: MAX_BYTES, signal })
       } catch (error) {
-        if (mutates && signal.aborted) throw unknownOutcome()
+        if (mutates) throw unknownOutcome()
         if (isCliError(error) && error.code !== "invalid_response") throw error
         throw new CliError("invalid_response", `${contract.name} answered with something other than bounded JSON`)
       }
-      const schema = request.response ? contract.schemas[request.response] : undefined
-      if (schema && !v.safeParse(schema, data).success)
+      if (schema && !v.safeParse(schema, data).success) {
+        if (mutates) throw unknownOutcome()
         throw new CliError("invalid_response", `${contract.name}'s answer does not match the API contract`)
+      }
       return data
     } finally {
       clearTimeout(timer)

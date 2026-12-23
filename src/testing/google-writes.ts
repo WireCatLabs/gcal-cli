@@ -93,8 +93,14 @@ export const fakeGoogleWrites = (
   const requests: WriteRequest[] = []
   const notified: boolean[] = []
   let loseNext = false
+  let garbleNext: (() => Response) | undefined
 
   const answered = (response: Response) => {
+    if (garbleNext) {
+      const garbled = garbleNext()
+      garbleNext = undefined
+      return garbled
+    }
     if (!loseNext) return response
     loseNext = false
     throw new TypeError("fetch failed")
@@ -270,6 +276,10 @@ export const fakeGoogleWrites = (
     /** The next write takes effect, and its answer never arrives. */
     loseNextAnswer: () => {
       loseNext = true
+    },
+    /** The next write takes effect, and its answer is this instead of the event. */
+    garbleNextAnswer: (answer: () => Response) => {
+      garbleNext = answer
     },
   }
 }
