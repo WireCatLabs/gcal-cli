@@ -61,6 +61,24 @@ const bodyOf = (patch: EventPatch, recurring = patch.recurrence !== undefined): 
 })
 
 /**
+ * Google replaces the whole guest list with the one it is sent, so a guest who stays is sent back as Google holds
+ * them: with their answer, their comment and whether they are optional.
+ */
+const guestsOf = (
+  patch: EventPatch,
+  held: CalendarEvent["attendees"],
+): { attendees?: NonNullable<CalendarEvent["attendees"]> } =>
+  patch.attendees === undefined
+    ? {}
+    : {
+        attendees: patch.attendees.map(({ email, optional }) => ({
+          ...held?.find((one) => one.email?.toLowerCase() === email.toLowerCase()),
+          email,
+          ...(optional === undefined ? {} : { optional }),
+        })),
+      }
+
+/**
  * Google Calendar as a `CalendarWriter`, through the generated API layer. A change sends the stored `etag` as
  * `If-Match`, so Google answers 412 when the event moved on. Scope needs no call of its own: an occurrence and its
  * series have different ids, and cli-core names the one to change.
@@ -243,15 +261,18 @@ export const googleCalendarWriter = (api: GoogleApi): GoogleCalendarWriter => {
 
     async update(calendar, externalId, changes, { etag, notify }) {
       const dated = changes.startDate !== undefined
-      if (dated || changes.startsAt !== undefined) {
-        // The replace still carries the synced etag, so an event that moved on since is a 412, never overwritten.
+      const timed = dated || changes.startsAt !== undefined
+      let guests: ReturnType<typeof guestsOf> = {}
+      if (timed || changes.attendees !== undefined) {
+        // The write still carries the synced etag, so an event that moved on since is a 412, never overwritten.
         const event = await get(calendar, externalId)
-        if (dated !== Boolean(event.start?.date)) {
+        guests = guestsOf(changes, event.attendees)
+        if (timed && dated !== Boolean(event.start?.date)) {
           const recurring = changes.recurrence !== undefined || (event.recurrence?.length ?? 0) > 0
           const replaced = await replace(
             calendar,
             externalId,
-            { ...event, ...bodyOf(changes, recurring) },
+            { ...event, ...bodyOf(changes, recurring), ...guests },
             changes,
             etag,
             notify,
@@ -260,7 +281,7 @@ export const googleCalendarWriter = (api: GoogleApi): GoogleCalendarWriter => {
         }
       }
       return entryOf(
-        await patch(calendar, externalId, { ...bodyOf(changes), ...conferenceOf(changes) }, etag, notify),
+        await patch(calendar, externalId, { ...bodyOf(changes), ...guests, ...conferenceOf(changes) }, etag, notify),
         calendar,
       )
     },

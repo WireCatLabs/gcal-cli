@@ -203,6 +203,25 @@ describe("the Google calls behind each write", () => {
     expect(changed.recurrence).toEqual(["RRULE:FREQ=WEEKLY;BYDAY=MO"])
   })
 
+  it.each([
+    ["a patch", {}],
+    ["a switch to all-day", { startDate: "2026-11-05", endDate: "2026-11-06" }],
+  ])("%s with a new guest list keeps the answer and the optional mark of a guest who stays", async (_, dates) => {
+    const { google, writer } = adapter()
+    const ana = { email: "ana@example.com", displayName: "Ana Example", optional: true, responseStatus: "accepted" }
+    Object.assign(google.event("review1") ?? {}, { attendees: [ana, { email: "old@example.com" }] })
+    await writer.update(
+      CALENDAR,
+      "review1",
+      { attendees: [{ email: "Ana@example.com" }, { email: "bob@example.com" }], ...dates },
+      { scope: "this", etag: ETAG, notify: false },
+    )
+    expect(google.requests.at(-1)?.body?.attendees).toEqual([
+      { ...ana, email: "Ana@example.com" },
+      { email: "bob@example.com" },
+    ])
+  })
+
   it("switching to all-day replaces the fetched event, keeping its guests, Meet link and files", async () => {
     const { google, writer } = adapter()
     const changed = await writer.update(
