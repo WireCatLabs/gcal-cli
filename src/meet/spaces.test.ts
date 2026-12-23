@@ -1,5 +1,6 @@
 import { hostFetch } from "@wirecat/cli-base/http"
 import { createMeetingManagement, type ManagedMeetingChange } from "@wirecat/cli-core"
+import { meetingManagementContract } from "@wirecat/cli-core/testing"
 import { describe, expect, it } from "vitest"
 import { DESKTOP } from "../identity.js"
 import { MEET_ACCESS as ACCESS, fakeMeet } from "../testing/fake-meet.js"
@@ -28,6 +29,19 @@ const send = (meet: ReturnType<typeof fakeMeet>, method: string, path: string, b
     headers: { authorization: `Bearer ${ACCESS}`, "content-type": "application/json" },
     body: JSON.stringify(body),
   })
+
+describe("meetingManagementContract over Meet's spaces", () => {
+  for (const { name, run } of meetingManagementContract(async () => {
+    const api = apiOn(fakeMeet())
+    const made = await createSpace(api, {})
+    return {
+      scope: { provider: "google-meet", account: "owner@example.com" },
+      ports: spacePorts(() => api),
+      id: made?.id ?? "",
+    }
+  }))
+    it(name, run)
+})
 
 describe("create", () => {
   it("makes a space that starts now and answers its link, sending only the settings given", async () => {
