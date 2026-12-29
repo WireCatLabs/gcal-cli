@@ -4,7 +4,7 @@ import { join } from "node:path"
 import type { Client } from "@modelcontextprotocol/client"
 import { memoryKeyring } from "@wirecat/cli-base"
 import { rememberAccount } from "@wirecat/cli-core"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest"
 import { CALENDAR_READ_SCOPE, sessionStorage } from "./google.js"
 import { IDENTITY } from "./identity.js"
 import { run } from "./program.js"
@@ -121,6 +121,11 @@ describe("calendar commands over Google", () => {
   })
 
   it("events list takes the standard field query: an end after one moment, a start before another", async () => {
+    // The store drops a change after a time, and the sample's are from October 2026.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-02T08:00:00Z") })
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
     const { json } = harness()
     await json("personal", "sync")
     const titles = async (...query: string[]) =>
